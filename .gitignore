@@ -1,0 +1,30 @@
+# Byte-compiled / cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Output artefacts (regenerate, don't version)
+*.png
+*.pdf
+!reports/**/*.pdf
+
+# OS cruft
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+
+# direnv
+.envrc
+
+# Byte-compiled / cache
+__pycache__/
+*.pyc
