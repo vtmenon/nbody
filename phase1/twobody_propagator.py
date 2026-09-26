@@ -40,7 +40,7 @@ def cOrbitState(alt, mu = GM_E, rbody = R_E):
     v = vCircular(r, mu)
     rVect = np.array([r, 0.0, 0.0])
     vVect = np.array([0.0, v, 0.0])
-    return np.concatenate(rVect, vVect)
+    return np.concatenate([rVect, vVect])
 
 def specificEnergy(state, mu = GM_E):
     r = np.linalg.norm(state[:3])
@@ -63,12 +63,81 @@ def convert(state, mu = GM_E):
     nVect = np.cross([0, 0, 1], hVect)
     n = np.linalg.norm(nVect)
 
-    eVect = (np.cross[vVect, hVect] / mu) - (rVect/r)
+    eVect = (np.cross(vVect, hVect) / mu) - (rVect/r)
     e = np.linalg.norm(eVect)
 
     a = -mu / (2* specificEnergy(state))
 
     i = np.arccos(np.clip(hVect[2] / h, -1.0, 1.0))
 
-    
+    if n > 1e-12:
+        raan = np.arccos(np.clip(nVect[0] / n, -1.0, 1.0))
+        if nVect[1] < 0:
+            raan = 2 * np.pi - raan
+    else:
+        raan = 0.0
+ 
+    if n > 1e-12 and e > 1e-12:
+        argp = np.arccos(np.clip(np.dot(nVect, eVect) / (n * e), -1.0, 1.0))
+        if eVect[2] < 0:
+            argp = 2 * np.pi - argp
+    else:
+        argp = 0.0
+ 
+    if e > 1e-12:
+        nu = np.arccos(np.clip(np.dot(eVect, rVect) / (e * r), -1.0, 1.0))
+        if np.dot(rVect, vVect) < 0:
+            nu = 2 * np.pi - nu
+    else:
+        nu = 0.0
+ 
+    return {
+        "a": a, "e": e,
+        "i": np.degrees(i), "raan": np.degrees(raan),
+        "argp": np.degrees(argp), "nu": np.degrees(nu),
+    }
 
+
+if __name__ == "__main__":
+    alt = 400e3
+    state0 = cOrbitState(alt)
+
+    T = 2*np.pi*np.sqrt((R_E + alt)**3 / GM_E)
+    nOrbits = 5
+    nSteps = 4000
+    dt = (T*nOrbits)/nSteps
+
+    states = propagate(state0, dt, nSteps)
+
+    energies = np.array([specificEnergy(state) for state in states])
+    hVecs = np.array([specificAngularMomentum(state) for state in states])
+    hAbs = np.linalg.norm(hVecs, axis = 1)
+
+    print(f"Analytic period:        {T:.3f} s")
+    print(f"Energy drift over {nOrbits} orbits (RK4): "
+          f"{(energies[-1]-energies[0])/abs(energies[0])*100:.6f} %")
+    print(f"|h| drift over {nOrbits} orbits (RK4):    "
+          f"{(hAbs[-1]-hAbs[0])/hAbs[0]*100:.6f} %")
+    print("Orbital elements at t = 0:", convert(state0))
+ 
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+ 
+    axes[0].plot(states[:, 0] / 1e3, states[:, 1] / 1e3)
+    axes[0].set_aspect('equal')
+    axes[0].set_xlabel("x (km)")
+    axes[0].set_ylabel("y (km)")
+    axes[0].set_title("Orbit (xy-plane)")
+ 
+    axes[1].plot(energies)
+    axes[1].set_xlabel("step")
+    axes[1].set_ylabel("specific energy (J/kg)")
+    axes[1].set_title("RK4 energy drift")
+ 
+    axes[2].plot(hAbs)
+    axes[2].set_xlabel("step")
+    axes[2].set_ylabel("|h| (m^2/s)")
+    axes[2].set_title("RK4 angular momentum drift")
+ 
+    plt.tight_layout()
+    plt.savefig("leoValidation.png", dpi=120)
+    print("Saved leoValidation.png")
