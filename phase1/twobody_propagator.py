@@ -1,4 +1,5 @@
 import numpy as np
+
 import matplotlib.pyplot as plt
 
 GM_E = 3.986004418e14
@@ -53,7 +54,7 @@ def specificAngularMomentum(state, mu = GM_E):
 
 #Cartesian & Classical Orbit Conversion. 
 
-def convert(state, mu = GM_E):
+def toElements(state, mu = GM_E):
     rVect, vVect = state[:3], state[3:]
     r, v = np.linalg.norm(rVect), np.linalg.norm(vVect)
 
@@ -97,6 +98,42 @@ def convert(state, mu = GM_E):
         "argp": np.degrees(argp), "nu": np.degrees(nu),
     }
 
+def toCartesian(elements:dict, mu = GM_E):
+    a = elements["a"]; e = elements["e"]; i = np.radians(elements["i"]); raan = np.radians(elements["raan"]); argp = np.radians(elements["argp"]); nu = np.radians(elements["nu"])
+
+    if a <= 0 or not(e >= 0 and e < 1):
+        raise ValueError("Check a or e values.")
+
+    p = a * (1 - e**2)
+    r = p / (1 + e*np.cos(nu))
+    x_P = r*np.cos(nu)
+    y_Q = r*np.sin(nu)
+    k = np.sqrt(mu/p)
+    v_P = -k*np.sin(nu)
+    v_Q = k*(e + np.cos(nu))
+
+    
+    P = np.array([
+        np.cos(raan)*np.cos(argp) - np.sin(raan)*np.sin(argp)*np.cos(i),
+        np.sin(raan)*np.cos(argp) + np.cos(raan)*np.sin(argp)*np.cos(i),
+        np.sin(argp)*np.sin(i)
+    ])
+
+    Q = np.array([
+        -np.cos(raan)*np.sin(argp) - np.sin(raan)*np.cos(argp)*np.cos(i),
+        -np.sin(raan)*np.sin(argp) + np.cos(raan)*np.cos(argp)*np.cos(i),
+        np.cos(argp)*np.sin(i)
+    ])
+
+    W = np.cross(P, Q)
+
+    R = np.array([P, Q, W]).T
+
+    pVec, vVec = np.array([x_P, y_Q, 0]), np.array([v_P, v_Q, 0])
+
+    return np.concatenate([R @ pVec, R @ vVec])
+
+    
 
 if __name__ == "__main__":
     alt = 400e3
@@ -118,7 +155,7 @@ if __name__ == "__main__":
           f"{(energies[-1]-energies[0])/abs(energies[0])*100:.6f} %")
     print(f"|h| drift over {nOrbits} orbits (RK4):    "
           f"{(hAbs[-1]-hAbs[0])/hAbs[0]*100:.6f} %")
-    print("Orbital elements at t = 0:", convert(state0))
+    print("Orbital elements at t = 0:", toElements(state0))
  
     fig, axes = plt.subplots(1, 3, figsize=(15, 4))
  
