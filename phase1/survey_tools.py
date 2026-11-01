@@ -13,7 +13,6 @@ def drifts(states, mu = GM_E):
     hmag = np.linalg.norm(np.cross(r, v), axis=1)
     return (energy - energy[0]) / abs(energy[0]), (hmag - hmag[0]) / hmag[0]
 
-    
 
 def periods_from_angle(t, states):
     r = states[:, :3]
