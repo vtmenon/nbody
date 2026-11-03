@@ -1,8 +1,5 @@
 import numpy as np
-from twobody_propagator import toElements, GM_E
-
- 
-R_EARTH = 6.378137e6                  
+from twobody_propagator import GM_E, toElements
 
 def analytic_period(a, mu=GM_E):
     return 2 * np.pi * np.sqrt(a**3 / mu) 
@@ -32,6 +29,9 @@ def elements_history(states, stride=1):
     idx = np.arange(0, len(states), stride)
     rows = [toElements(states[j]) for j in idx]
     return idx, {k: np.array([row[k] for row in rows], dtype=float) for k in ELEMENT_KEYS}
+
+def fit_rate(t, angle_deg):
+    return np.polyfit(t, np.degrees(np.unwrap(np.radians(angle_deg))), 1)[0]
 
 def wrap_diff(x, ref):
     return (np.asarray(x) - ref + 180.0) % 360.0 - 180.0

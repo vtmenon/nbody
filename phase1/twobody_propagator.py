@@ -1,33 +1,56 @@
-import numpy as np
-
 import matplotlib.pyplot as plt
+import numpy as np
 
 GM_E = 3.986004418e14
 R_E = 6.378137e6
+J2_E = 1.08263e-3
+OMEGA_E = 2 * np.pi / 86164.0905
+GM_SUN = 1.32712440018e20
+AU = 1.495978707e11
+N_SUN = 2 * np.pi / (365.25 * 86400)
+OBLIQUITY = np.radians(23.44)
 
 
-def acceleration(r, mu = GM_E):
+def acceleration(state, t = 0.0, mu = GM_E):
+    r = state[:3]
     r_norm = np.linalg.norm(r)
     return -mu * r / r_norm**3
 
-def derivatives(state, mu = GM_E):
-    r = state[:3]
+def j2Acceleration(state, t = 0.0, mu = GM_E, J2 = J2_E, rbody = R_E):
+    x, y, z = state[:3]
+    r = np.linalg.norm(state[:3])
+    k = -1.5 * J2 * mu * rbody**2 / r**4
+    zz = 5 * z**2 / r**2
+    return k * np.array([x/r * (1 - zz), y/r * (1 - zz), z/r * (3 - zz)])
+
+def sunPosition(t):
+    phi = N_SUN * t
+    return AU * np.array([np.cos(phi), np.sin(phi)*np.cos(OBLIQUITY), np.sin(phi)*np.sin(OBLIQUITY)])
+ 
+def thirdBodyAcceleration(state, t, mu3, bodyPosition):
+    r3 = bodyPosition(t)
+    d = r3 - state[:3]
+    return mu3 * (d / np.linalg.norm(d)**3 - r3 / np.linalg.norm(r3)**3)
+
+def derivatives(state, t, forces):
     v = state[3:]
-    a = acceleration(r, mu)
+    a = sum(force(state, t) for force in forces)
     return np.concatenate([v, a])
 
-def rk4(state, dt, mu=GM_E):
-    k1 = derivatives(state, mu)
-    k2 = derivatives(state + 0.5*dt*k1, mu)
-    k3 = derivatives(state + 0.5*dt*k2, mu)
-    k4 = derivatives(state + dt*k3, mu)
+def rk4(state, t, dt, forces):
+    k1 = derivatives(state, t, forces)
+    k2 = derivatives(state + 0.5*dt*k1, t + 0.5*dt, forces)
+    k3 = derivatives(state + 0.5*dt*k2, t + 0.5*dt, forces)
+    k4 = derivatives(state + dt*k3, t + dt, forces)
     return state + (dt/6.0)*(k1 + 2*k2 + 2*k3 + k4)
 
-def propagate(state0, dt, n, mu=GM_E):
+def propagate(state0, dt, n, forces=None, t0=0.0):
+    if forces is None:
+        forces = [acceleration]
     states = np.zeros((n+1, 6))
     states[0] = state0
     for i in range(n):
-        states[i + 1] = rk4(states[i], dt, mu)
+        states[i + 1] = rk4(states[i], t0 + i*dt, dt, forces)
     return states
 
 def vCircular(r, mu=GM_E):
@@ -48,7 +71,7 @@ def specificEnergy(state, mu = GM_E):
     v = np.linalg.norm(state[3:])
     return 0.5 * v**2 - mu/r
 
-def specificAngularMomentum(state, mu = GM_E):
+def specificAngularMomentum(state):
     return np.cross(state[:3], state[3:])
 
 
@@ -56,7 +79,7 @@ def specificAngularMomentum(state, mu = GM_E):
 
 def toElements(state, mu = GM_E):
     rVect, vVect = state[:3], state[3:]
-    r, v = np.linalg.norm(rVect), np.linalg.norm(vVect)
+    r, v = np.linalg.norm(rVect), np.linalg.norm(vVect)  # noqa: F841
 
     hVect = specificAngularMomentum(state)
     h = np.linalg.norm(hVect)
@@ -155,7 +178,7 @@ if __name__ == "__main__":
           f"{(energies[-1]-energies[0])/abs(energies[0])*100:.6f} %")
     print(f"|h| drift over {nOrbits} orbits (RK4):    "
           f"{(hAbs[-1]-hAbs[0])/hAbs[0]*100:.6f} %")
-    print("Orbital elements at t = 0:", toElements(state0))
+    print("Orbital elements at t = 0:", toElements(state0, mu=GM_E))
  
     fig, axes = plt.subplots(1, 3, figsize=(15, 4))
  

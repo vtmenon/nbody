@@ -1,7 +1,16 @@
-from twobody_propagator import propagate, toElements, cOrbitState, toCartesian, GM_E, R_E
-from survey_tools import analytic_period, drifts, periods_from_angle, elements_history, wrap_diff, dwell_fraction_analytic, dwell_fraction_beyond_a
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
+from survey_tools import (
+    analytic_period,
+    drifts,
+    dwell_fraction_analytic,
+    dwell_fraction_beyond_a,
+    elements_history,
+    periods_from_angle,
+    wrap_diff,
+)
+from twobody_propagator import GM_E, R_E, cOrbitState, propagate, toCartesian
+
 '''
 Low Earth Orbit: 400 kms. 
 Middle Earth Orbit: 20,200 kms.
@@ -34,7 +43,7 @@ for name, (state0, a, spo, norb) in regimes.items():
     t = dt * np.arange(n + 1)
     assert states.shape == (n + 1, 6) and states.dtype == np.float64
     assert np.all(np.isfinite(states)) and np.array_equal(states[0], state0)
-    runs[name] = dict(T=T, a=a, t=t, states=states, n_main=norb * spo)
+    runs[name] = {"T": T, "a": a, "t": t, "states": states, "n_main": norb * spo}
  
 # Conservation (Kepler's Second Law)
 fig, (ax_e, ax_h) = plt.subplots(1, 2, figsize=(11, 4))
@@ -65,7 +74,7 @@ for k in ("i", "raan", "argp"):
  
 #Molniya, Kepler's Second Law, Dwell Asymmetry
 frac = dwell_fraction_beyond_a(h["states"][: h["n_main"]], h["a"])
-print(f"\nHEO time spent beyond r = a: measured {frac:.4f}, analytic {dwell_fraction_analytic(molniya["e"]):.4f}")
+print(f"\nHEO time spent beyond r = a: measured {frac:.4f}, analytic {dwell_fraction_analytic(molniya['e']):.4f}")
  
 fig, ax = plt.subplots(figsize=(8, 4))
 ax.plot(h["t"] / h["T"], np.linalg.norm(h["states"][:, :3], axis=1) / 1e3)
