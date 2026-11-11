@@ -1,16 +1,193 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
 
-\title{Phase 1 | N-Body Simulation}
+\title{Phase 1 | N-Body Simulation\\[2pt]\large Elementary Orbital Mechanics}
 \author{Vishnu TM\\ Supervised by: Prof. Prasanta Kumar Das}
-
+\date{November 2026}
 
 \begin{document}
 \maketitle
 
-\section*{Two-Body Propagator}
-We begin by setting up the orbit of what can be thought of as an Earth-Satellite system, that is to say, a two-body system.
-We must start with the equation of motion, which is as follows: $\ddot{r} = - \frac{\mu}{r^3} \mathbf{r}$. 
+\section{Scope}
+Phase 1 builds a numerical orbit propagator for an Earth--satellite system and tests it against problems with known answers. The aim is a validated baseline, so that in Phase 2 any departure from Keplerian motion can be attributed to physics rather than to numerical error.
+
+All quantities are in SI units. The constants used are $\mu = GM_\oplus = 3.986004418\times10^{14}\ \mathrm{m^3\,s^{-2}}$, $R_\oplus = 6.378137\times10^{6}$ m, $J_2 = 1.08263\times10^{-3}$, and the sidereal rotation rate $\omega_\oplus = 2\pi/86164.0905\ \mathrm{s^{-1}}$.
+
+{\sloppy The work is implemented in Python. The propagator and force models are in \texttt{twobody\_propagator.py}, shared analysis functions are in \texttt{survey\_tools.py}, and each section below has its own script.\par}
+
+\section{Two-body propagator}
+\subsection{Equations and integrator}
+The state $\mathbf{y}=(\mathbf{r},\mathbf{v})$ evolves as $\dot{\mathbf{y}}=(\mathbf{v},\,\mathbf{a}(\mathbf{y},t))$, with
+\[
+\ddot{\mathbf{r}} = -\frac{\mu}{r^3}\,\mathbf{r}
+\]
+for a point-mass Earth. The total acceleration is written as a sum of terms, $\mathbf{a}=\sum_k \mathbf{a}_k(\mathbf{y},t)$, each a function of the state and time. Perturbations ($J_2$, a third body, and in Phase 2 a post-Newtonian term) are added as further terms without changing the integrator.
+
+The equations are integrated with the classical fourth-order Runge--Kutta method at a fixed step $h$,
+\[
+\mathbf{y}_{n+1}=\mathbf{y}_n+\frac{h}{6}\left(\mathbf{k}_1+2\mathbf{k}_2+2\mathbf{k}_3+\mathbf{k}_4\right),
+\]
+with the four stages evaluated at times $t$, $t+h/2$, $t+h/2$ and $t+h$. The global error is $O(h^4)$. RK4 is not symplectic, so it does not conserve energy exactly; how much it drifts is measured in Section 2.4.
+
+\subsection{Initial conditions and orbital elements}
+Speeds follow from the vis-viva relation, $v^2=\mu(2/r-1/a)$. A general orbit is built from its six classical elements $(a,e,i,\Omega,\omega,\nu)$ in the perifocal frame, with $p=a(1-e^2)$ and $r=p/(1+e\cos\nu)$:
+\[
+\mathbf{r}_{\rm pf}=r(\cos\nu,\ \sin\nu,\ 0),\qquad
+\mathbf{v}_{\rm pf}=\sqrt{\mu/p}\,(-\sin\nu,\ e+\cos\nu,\ 0).
+\]
+These are rotated into the inertial frame by the matrix whose columns are the perifocal unit vectors $\hat{\mathbf P}$, $\hat{\mathbf Q}$, $\hat{\mathbf W}$, which depend on $\Omega$, $i$ and $\omega$.
+
+The inverse map uses the angular momentum $\mathbf h=\mathbf r\times\mathbf v$, the node vector $\mathbf n=\hat{\mathbf z}\times\mathbf h$, and the eccentricity vector
+\[
+\mathbf e=\frac{\mathbf v\times\mathbf h}{\mu}-\hat{\mathbf r},
+\]
+which is the Laplace--Runge--Lenz vector scaled by $\mu$. Then $a=-\mu/2\varepsilon$ with $\varepsilon=v^2/2-\mu/r$, and $i$, $\Omega$, $\omega$, $\nu$ are the angles between these vectors. Each $\cos^{-1}$ returns a value in $[0,\pi]$, so one extra sign test per angle resolves the quadrant. When $e=0$ the angles $\omega$ and $\nu$ are undefined, and when $i=0$ so is $\Omega$; these are set to zero by convention.
+
+\subsection{Round-trip test}
+The two maps were checked against each other over 288 combinations of $e\in\{0.05,0.7\}$, three inclinations, three values of $\Omega$, and four values each of $\omega$ and $\nu$, covering every quadrant. The largest errors were $3\times10^{-15}$ in $a$ (relative), $1\times10^{-15}$ in $e$, and $9\times10^{-13}$ degrees in any angle. The degenerate cases return the convention zeros, as intended.
+
+\subsection{Integration error}
+For a fixed time span, the energy error was measured as the number of steps per orbit was doubled. For a circular orbit it fell by a factor of 32 per halving of $h$, and for the Molniya orbit of Section 3 by about 21, 19 and 18.
+
+\begin{center}
+\begin{tabular}{rcrc}
+\hline
+\multicolumn{2}{c}{LEO, 2 orbits} & \multicolumn{2}{c}{Molniya, 2 orbits}\\
+Steps per orbit & Max $|\Delta\varepsilon/\varepsilon|$ & Steps per orbit & Max $|\Delta\varepsilon/\varepsilon|$\\
+\hline
+50 & $1.10\times10^{-5}$ & 500 & $4.66\times10^{-6}$\\
+100 & $3.42\times10^{-7}$ & 1000 & $2.18\times10^{-7}$\\
+200 & $1.07\times10^{-8}$ & 2000 & $1.13\times10^{-8}$\\
+400 & $3.34\times10^{-10}$ & 4000 & $6.36\times10^{-10}$\\
+\hline
+\end{tabular}
+\end{center}
+
+The circular result is steeper than the nominal $h^4$ because, for oscillatory motion, the RK4 amplification factor satisfies $|R(i\theta)|^2=1-\theta^6/72+O(\theta^8)$. The energy lost per step is then $O(h^6)$, and over a fixed time it accumulates as $h^5$. For an eccentric orbit this cancellation does not hold, and the ratio tends to 16, as expected for a fourth-order method.
+
+RK4 also produces a spurious drift in the argument of perigee, which in the pure two-body problem should be exactly zero. For the Molniya orbit over 10 orbits:
+\begin{center}
+\begin{tabular}{rcc}
+\hline
+Steps per orbit & Spurious $\dot\omega$ (deg per orbit) & Fraction of 1PN advance\\
+\hline
+2000 & $7.47\times10^{-7}$ & 1.99\\
+4000 & $4.67\times10^{-8}$ & 0.12\\
+8000 & $2.92\times10^{-9}$ & 0.01\\
+\hline
+\end{tabular}
+\end{center}
+The drift falls by exactly 16 per halving. It is compared with the first-order post-Newtonian apsidal advance, $\Delta\omega=6\pi\mu/(c^2p)=3.74\times10^{-7}$ degrees per orbit for this orbit. At 2000 steps per orbit the numerical error would be twice the relativistic signal; at 8000 it is one per cent of it.
+
+\section{Altitude regimes}
+Three orbits were propagated: a circular LEO at 400 km altitude, a circular MEO at 20\,200 km, and a Molniya-type orbit. The Molniya orbit has a period of half a sidereal day, which by Kepler's third law gives $a=26\,560$ km. It has $e=0.72$, $\omega=270^\circ$ (apogee over the northern hemisphere), and $i=\cos^{-1}(1/\sqrt5)=63.43^\circ$, the critical inclination at which $J_2$ produces no apsidal drift (Section 6). The runs used 1000, 1000 and 4000 steps per orbit for 10, 5 and 5 orbits.
+
+The period was measured from the in-plane polar angle, unwrapped and interpolated to the times at which it crosses multiples of $2\pi$, and compared with $T=2\pi\sqrt{a^3/\mu}$.
+\begin{center}
+\begin{tabular}{lcccc}
+\hline
+Orbit & $T$ analytic (s) & $T$ measured (s) & Relative error & Max $|\Delta\varepsilon/\varepsilon|$\\
+\hline
+LEO & 5553.6243 & 5553.6243 & $-4.9\times10^{-11}$ & $1.7\times10^{-11}$\\
+MEO & 43121.8897 & 43121.8897 & $-4.2\times10^{-11}$ & $8.6\times10^{-12}$\\
+Molniya & 43082.0453 & 43082.0452 & $-1.0\times10^{-9}$ & $8.2\times10^{-10}$\\
+\hline
+\end{tabular}
+\end{center}
+The relative drift in $|\mathbf h|$ stayed below $2\times10^{-11}$ in all three cases.
+
+For the Molniya orbit, the elements other than $\nu$ should be constant. Over the run, $a$ varied by $8\times10^{-10}$ (relative), $e$ by $3\times10^{-10}$, $i$ by $1\times10^{-13}$ degrees, $\Omega$ not at all, and $\omega$ by $2.6\times10^{-7}$ degrees, consistent with the spurious drift above.
+
+Kepler's second law was tested through the fraction of each period spent with $r>a$. The condition $r>a$ is $\cos E<0$, and over that arc Kepler's equation $M=E-e\sin E$ gives an elapsed mean anomaly of $\pi+2e$, so the fraction is $\tfrac12+e/\pi=0.7292$. The simulation gives 0.7292.
+
+\section{Stability under a small perturbation}
+To test how an orbit responds to a small disturbance, the LEO orbit was propagated alongside a copy whose initial speed was increased by a fraction $\delta=10^{-4}$. This changes the semi-major axis by $\Delta a\approx2a\delta=1.356$ km. The mean motion then differs by $\Delta n=-\tfrac32 n\,\Delta a/a$, so the two satellites drift apart along the track at a rate $a|\Delta n|$, which is
+\[
+3\pi\,\Delta a = 12.780\ \text{km per orbit}.
+\]
+Over 20 orbits the separation, sampled once per orbit, grew at 12.781 km per orbit, and the separation after 20 orbits was 2.000 times that after 10. The growth is linear, not exponential. This is expected: the two-body problem is integrable, so neighbouring orbits separate only through their different periods and its largest Lyapunov exponent is zero. This result is the baseline against which genuine chaos in the N-body problem will be identified in Phase 2.
+
+\section{Geostationary orbit}
+\subsection{Altitude}
+A geostationary orbit is circular and equatorial, with angular velocity equal to the Earth's sidereal rotation rate. Equating gravity with the centripetal requirement, $\mu/r^2=\omega_\oplus^2r$, gives
+\[
+r_{\rm GEO}=\left(\frac{\mu}{\omega_\oplus^2}\right)^{1/3}=42\,164.170\ \text{km},\qquad
+r_{\rm GEO}-R_\oplus=35\,786.033\ \text{km}.
+\]
+Using the 86\,400 s solar day instead of the sidereal day would place the orbit 76.9 km too high.
+
+\subsection{Numerical check}
+The orbit was propagated for 10 sidereal days at 200 steps per orbit, and its longitude was tracked in the Earth-fixed frame, $\lambda(t)=\operatorname{atan2}(y,x)-\omega_\oplus t$. The longitude changed by at most $2.3\times10^{-4}$ degrees and the radius by 3.4 m, which is integration error.
+
+With $J_2$ included, equatorial gravity becomes $(\mu/r^2)[1+\tfrac32J_2(R_\oplus/r)^2]$, so the radius at which a circular orbit turns at $\omega_\oplus$ moves outward by
+\[
+\delta r\approx\tfrac12J_2\left(\frac{R_\oplus}{r}\right)^2 r = 0.522\ \text{km}.
+\]
+Started at the corrected radius, the satellite again held its longitude to $2.3\times10^{-4}$ degrees. Started at the two-body radius, it is no longer on a circular synchronous orbit: the radius varied by up to 3.1 km and the longitude drifted by 0.27 degrees in 10 days, about 200 km along the track.
+
+\subsection{Perturbation by the Sun}
+A real geostationary satellite does not stay in place. The Sun and Moon pull its orbital plane away from the equator, radiation pressure slowly changes its eccentricity, and longitude-dependent terms in the Earth's gravity field cause east--west drift. Here the Sun alone is modelled, as a point mass on a circular orbit in the ecliptic, inclined at $\epsilon=23.44^\circ$ to the equator. Its perturbing acceleration is
+\[
+\mathbf a_\odot=\mu_\odot\left[\frac{\mathbf r_\odot-\mathbf r}{|\mathbf r_\odot-\mathbf r|^3}-\frac{\mathbf r_\odot}{r_\odot^3}\right],
+\]
+where the second term removes the Sun's pull on the Earth itself.
+
+Averaged over the satellite's orbit and the year, the solar torque makes the orbit normal precess about the ecliptic pole at a rate $\tfrac34(n_\odot^2/n)\cos\epsilon$, where $n_\odot$ is the Sun's mean motion. Starting from the equator, which is $\epsilon$ away from that pole, the inclination therefore grows at
+\[
+\frac{di}{dt}=\frac38\,\frac{n_\odot^2}{n}\sin2\epsilon = 0.2691\ \text{degrees per year}.
+\]
+Over one year the simulated inclination reached $0.2683^\circ$, within 0.3\% of this. A straight-line fit over the year gives $0.278^\circ$ per year, 3\% higher, because the fit also picks up the semi-annual oscillation that the averaged rate excludes. The Moon's contribution is roughly twice the Sun's, giving the familiar total of about $0.75$--$0.95^\circ$ per year; it was not modelled here.
+
+Radiation pressure gives an acceleration of about $(S/c)(A/m)(1+\rho)\approx7\times10^{-8}\ \mathrm{m\,s^{-2}}$ for $A/m=0.01\ \mathrm{m^2\,kg^{-1}}$ and reflectivity $\rho=0.5$, a few parts in $10^7$ of local gravity. It is small but nearly constant in direction, so its effect accumulates. It was not modelled either.
+
+\section{The $J_2$ perturbation}
+\subsection{Potential and acceleration}
+Including the equatorial bulge, the potential per unit mass is
+\[
+\Phi=-\frac{\mu}{r}\left[1-J_2\left(\frac{R_\oplus}{r}\right)^2\frac{3\sin^2\varphi-1}{2}\right],\qquad \sin\varphi=\frac zr,
+\]
+and the perturbing acceleration is
+\[
+\mathbf a_{J_2}=-\frac32J_2\frac{\mu R_\oplus^2}{r^4}\left(\frac xr\Big(1-\frac{5z^2}{r^2}\Big),\ \frac yr\Big(1-\frac{5z^2}{r^2}\Big),\ \frac zr\Big(3-\frac{5z^2}{r^2}\Big)\right).
+\]
+
+\subsection{Secular rates}
+Averaging the Lagrange planetary equations over one orbit, to first order in $J_2$, gives
+\[
+\dot\Omega=-\frac32J_2\,n\left(\frac{R_\oplus}{p}\right)^2\cos i,\qquad
+\dot\omega=\frac34J_2\,n\left(\frac{R_\oplus}{p}\right)^2\left(5\cos^2i-1\right),
+\]
+with $n=\sqrt{\mu/a^3}$. The apsidal rate vanishes at $\cos^2 i=1/5$, which is why the Molniya orbit uses $i=63.43^\circ$.
+
+\subsection{Validation}
+Each test orbit was propagated with $\mathbf a_{J_2}$ included, converted to osculating elements 20 times per orbit, and $\Omega$ and $\omega$ were unwrapped and fitted with a straight line. The slopes were compared with the formulas above, evaluated at the initial elements. The analytic rates apply to mean elements to first order in $J_2$, while the numerical elements are osculating and contain short-period terms of relative size $O(J_2)$, so agreement to within about 1\% is expected rather than to machine precision. The LEO test orbit was given $e=0.01$, because for a near-circular orbit the eccentricity itself oscillates by $O(J_2)$ and $\omega$ is then poorly defined.
+
+\begin{center}
+\begin{tabular}{llccc}
+\hline
+Orbit & Rate & Fitted (deg/day) & Analytic (deg/day) & Relative difference\\
+\hline
+LEO & $\dot\Omega$ & $-5.0104$ & $-5.0033$ & $1.4\times10^{-3}$\\
+ & $\dot\omega$ & $3.7341$ & $3.7420$ & $-2.1\times10^{-3}$\\
+Molniya & $\dot\Omega$ & $-0.1292$ & $-0.1304$ & $-8.7\times10^{-3}$\\
+ & $\dot\omega$ & $-0.0001$ & $0$ & \\
+\hline
+\end{tabular}
+\end{center}
+The LEO orbit had $a=R_\oplus+400$ km, $i=51.6^\circ$, $\Omega_0=30^\circ$, $\omega_0=40^\circ$, and was run for 30 orbits at 500 steps per orbit. The Molniya orbit was run for 20 orbits at 4000 steps per orbit. Its larger discrepancy in $\dot\Omega$ is consistent with its high eccentricity, where the first-order averaged theory is less accurate, and its residual $\dot\omega$ is about $10^{-3}$ of $\dot\Omega$.
+
+\subsection{Conservation}
+The perturbed potential is static and axially symmetric, so the total energy $\tfrac12v^2+\Phi$ and the component $h_z$ remain conserved, while $|\mathbf h|$ and the point-mass energy do not. In the simulations the total energy and $h_z$ were conserved to $2\times10^{-9}$, while $|\mathbf h|$ varied by $5\times10^{-4}$ and the point-mass energy by $10^{-3}$ (LEO) and $5\times10^{-3}$ (Molniya). This separates the physical effect of $J_2$ from integration error.
+
+\section{Summary and readiness for Phase 2}
+The propagator conserves energy and angular momentum to between $10^{-12}$ and $10^{-9}$ at the step sizes used, and reproduces Kepler's third law to $10^{-9}$ or better in all three regimes. The conversion between state vectors and orbital elements is exact to machine precision in both directions. A small perturbation to a two-body orbit grows linearly, as integrability requires. The geostationary altitude is derived and reproduced, including the $J_2$ correction, and the inclination drift caused by the Sun matches its analytic rate. The $J_2$ secular rates are reproduced to within 1\%.
+
+The force model accepts new perturbing terms without changes to the integrator, which is how the post-Newtonian correction will be added in Phase 2. The convergence study sets the requirement for that work: to measure the 1PN apsidal advance, the integrator's own spurious apsidal drift must be well below it, which with RK4 requires at least 8000 steps per orbit for an orbit as eccentric as Molniya's, or a better integrator.
+
+\begin{thebibliography}{9}
+\bibitem{curtis} H.\,D.\ Curtis, \emph{Orbital Mechanics for Engineering Students}.
+\bibitem{vallado} D.\,A.\ Vallado, \emph{Fundamentals of Astrodynamics and Applications}.
+\end{thebibliography}
 
 \end{document}
-

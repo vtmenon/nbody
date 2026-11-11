@@ -1,3 +1,8 @@
+'''
+Low Earth Orbit: 400 kms.
+Middle Earth Orbit: 20,200 kms.
+Molniya-Type High Earth Orbit: e = 0.72, i = 63.43 deg, half a sidereal day.
+'''
 import matplotlib.pyplot as plt
 import numpy as np
 from survey_tools import (
@@ -11,16 +16,8 @@ from survey_tools import (
 )
 from twobody_propagator import GM_E, R_E, cOrbitState, propagate, toCartesian
 
-'''
-Low Earth Orbit: 400 kms. 
-Middle Earth Orbit: 20,200 kms.
-Molniya-Type High Earth Orbit: Eccentricity e
-'''
-
 leoState = cOrbitState(400e3)
-print(leoState)
 meoState = cOrbitState(202e5)
-print(meoState)
 
 #Molniya State HEO
 T_heo = 86164.0905/2
@@ -35,15 +32,15 @@ regimes = {   # state, semi-major axis, steps per orbit, number of orbits
 }
 
 runs = {}
-for name, (state0, a, spo, norb) in regimes.items():
-    T = analytic_period(a)
+for name, (state0, a_orbit, spo, norb) in regimes.items():
+    T = analytic_period(a_orbit)
     dt = T / spo
     n = norb * spo + spo // 20
     states = propagate(state0, dt, n)
     t = dt * np.arange(n + 1)
     assert states.shape == (n + 1, 6) and states.dtype == np.float64
     assert np.all(np.isfinite(states)) and np.array_equal(states[0], state0)
-    runs[name] = {"T": T, "a": a, "t": t, "states": states, "n_main": norb * spo}
+    runs[name] = {"T": T, "a": a_orbit, "t": t, "states": states, "n_main": norb * spo}
  
 # Conservation (Kepler's Second Law)
 fig, (ax_e, ax_h) = plt.subplots(1, 2, figsize=(11, 4))

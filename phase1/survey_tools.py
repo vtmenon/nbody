@@ -1,6 +1,7 @@
 import numpy as np
 from twobody_propagator import GM_E, toElements
 
+
 def analytic_period(a, mu=GM_E):
     return 2 * np.pi * np.sqrt(a**3 / mu) 
 

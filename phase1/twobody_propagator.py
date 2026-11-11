@@ -1,4 +1,3 @@
-import matplotlib.pyplot as plt
 import numpy as np
 
 GM_E = 3.986004418e14
@@ -90,7 +89,7 @@ def toElements(state, mu = GM_E):
     eVect = (np.cross(vVect, hVect) / mu) - (rVect/r)
     e = np.linalg.norm(eVect)
 
-    a = -mu / (2* specificEnergy(state))
+    a = -mu / (2* specificEnergy(state, mu))
 
     i = np.arccos(np.clip(hVect[2] / h, -1.0, 1.0))
 
@@ -159,6 +158,7 @@ def toCartesian(elements:dict, mu = GM_E):
     
 
 if __name__ == "__main__":
+    import matplotlib.pyplot as plt
     alt = 400e3
     state0 = cOrbitState(alt)
 
