@@ -1,0 +1,334 @@
+\section{The two-body problem}
+\subsection{Reduction}
+Two point masses $m_1$ and $m_2$ attract each other. Their centre of mass moves uniformly, and the separation $\mathbf r=\mathbf r_2-\mathbf r_1$ obeys
+\[
+\ddot{\mathbf r}=-\frac{\mu}{r^3}\,\mathbf r,\qquad \mu=G(m_1+m_2).
+\]
+For a satellite, $m_2\ll m_1$ and $\mu$ is effectively $GM_\oplus$. For a planet, $\mu=G(M_\odot+m)$, which is the value used when planets are started from their orbital elements.
+
+\subsection{Conserved quantities}
+Taking the cross product of the equation of motion with $\mathbf r$ gives $\mathbf r\times\ddot{\mathbf r}=0$, so $\mathbf h=\mathbf r\times\dot{\mathbf r}$ is constant. The motion therefore lies in the fixed plane perpendicular to $\mathbf h$. In polar coordinates in that plane $h=r^2\dot\theta$; since the area swept per unit time is $\tfrac12r^2\dot\theta$, this is Kepler's second law.
+
+Taking the dot product with $\dot{\mathbf r}$ gives $\frac{d}{dt}\left(\tfrac12v^2\right)=\frac{d}{dt}\left(\mu/r\right)$, so the specific energy
+\[
+\varepsilon=\tfrac12v^2-\frac{\mu}{r}
+\]
+is constant.
+
+The inverse-square law has a third conserved vector. Using $\ddot{\mathbf r}=-\mu\mathbf r/r^3$, $\mathbf h=\mathbf r\times\dot{\mathbf r}$ and the identity $\mathbf a\times(\mathbf b\times\mathbf c)=\mathbf b(\mathbf a\cdot\mathbf c)-\mathbf c(\mathbf a\cdot\mathbf b)$,
+\[
+\frac{d}{dt}\left(\dot{\mathbf r}\times\mathbf h\right)=\ddot{\mathbf r}\times\mathbf h=-\frac{\mu}{r^3}\,\mathbf r\times(\mathbf r\times\dot{\mathbf r})=\mu\left(\frac{\dot{\mathbf r}}{r}-\frac{\dot r\,\mathbf r}{r^2}\right)=\mu\frac{d}{dt}\left(\frac{\mathbf r}{r}\right).
+\]
+So the eccentricity vector (the Laplace--Runge--Lenz vector divided by $\mu$)
+\[
+\mathbf e=\frac{\dot{\mathbf r}\times\mathbf h}{\mu}-\hat{\mathbf r}
+\]
+is constant. It lies in the orbital plane and points to the point of closest approach.
+
+\subsection{The orbit}
+Dotting $\mathbf e$ with $\mathbf r$ and using $\mathbf r\cdot(\dot{\mathbf r}\times\mathbf h)=h^2$ gives $er\cos\nu=h^2/\mu-r$, where $\nu$ is the angle from $\mathbf e$ to $\mathbf r$, the true anomaly. Hence
+\[
+r=\frac{p}{1+e\cos\nu},\qquad p=\frac{h^2}{\mu},
+\]
+a conic of eccentricity $e=|\mathbf e|$ with a focus at the origin. For $e<1$ it is an ellipse. Its closest and furthest distances are $p/(1\pm e)$, so the semi-major axis is $a=p/(1-e^2)$. At closest approach $\mathbf v\perp\mathbf r$, so $h=r_pv_p$, and substituting into $\varepsilon$ gives
+\[
+\varepsilon=-\frac{\mu}{2a},\qquad v^2=\mu\left(\frac2r-\frac1a\right),
+\]
+the second being the vis-viva equation. Because the area of the ellipse is $\pi a b=\pi a^2\sqrt{1-e^2}$ and it is swept at the constant rate $h/2$, the period is
+\[
+T=\frac{2\pi a^2\sqrt{1-e^2}}{\sqrt{\mu a(1-e^2)}}=2\pi\sqrt{\frac{a^3}{\mu}},
+\]
+which is Kepler's third law. The mean motion is $n=2\pi/T=\sqrt{\mu/a^3}$.
+
+\subsection{Why the orbit closes}
+The constancy of $\mathbf e$ is what keeps the ellipse fixed in space. It reflects a symmetry beyond rotations: for the inverse-square law the conserved quantities $\mathbf h$ and $\mathbf e$ together generate the group SO(4) on bound orbits, rather than only SO(3). Bertrand's theorem states that among central potentials only $-k/r$ and $kr^2$ give closed bound orbits for every set of initial conditions. Any other central force, however small the departure, makes $\mathbf e$ rotate and the perihelion precess. A non-central perturbation, such as oblateness or a third body, can also rotate the orbital plane.
+
+\section{Orbital elements and time along an orbit}
+\subsection{From elements to position and velocity}\label{th:el2state}
+An orbit is described by six elements: $a$ and $e$ (size and shape), the inclination $i$ and the longitude of the ascending node $\Omega$ (orientation of the plane), the argument of perihelion $\omega$ (orientation of the ellipse within the plane), and the true anomaly $\nu$ (position on it). The longitude of perihelion is $\varpi=\Omega+\omega$.
+
+In the perifocal frame, with unit vectors $\hat{\mathbf P}$ towards perihelion, $\hat{\mathbf Q}$ ninety degrees ahead in the direction of motion and $\hat{\mathbf W}=\hat{\mathbf h}$,
+\[
+\mathbf r=r(\cos\nu\,\hat{\mathbf P}+\sin\nu\,\hat{\mathbf Q}).
+\]
+For the velocity, $\dot\nu=h/r^2$ with $h=\sqrt{\mu p}$, and differentiating the orbit equation gives
+\[
+\dot r=\frac{pe\sin\nu\,\dot\nu}{(1+e\cos\nu)^2}=\frac{r^2\dot\nu}{p}e\sin\nu=\sqrt{\frac{\mu}{p}}\,e\sin\nu,\qquad r\dot\nu=\frac hr=\sqrt{\frac\mu p}(1+e\cos\nu).
+\]
+Projecting $\dot r\,\hat{\mathbf r}+r\dot\nu\,\hat{\boldsymbol\theta}$ onto $\hat{\mathbf P}$ and $\hat{\mathbf Q}$, the cross terms cancel and
+\[
+\mathbf v=\sqrt{\frac\mu p}\left[-\sin\nu\,\hat{\mathbf P}+(e+\cos\nu)\,\hat{\mathbf Q}\right].
+\]
+The perifocal vectors follow from rotating the reference axes by $\omega$ about $\hat{\mathbf z}$, by $i$ about the line of nodes, and by $\Omega$ about $\hat{\mathbf z}$:
+\[
+\hat{\mathbf P}=\begin{pmatrix}\cos\Omega\cos\omega-\sin\Omega\sin\omega\cos i\\ \sin\Omega\cos\omega+\cos\Omega\sin\omega\cos i\\ \sin\omega\sin i\end{pmatrix},\quad
+\hat{\mathbf Q}=\begin{pmatrix}-\cos\Omega\sin\omega-\sin\Omega\cos\omega\cos i\\ -\sin\Omega\sin\omega+\cos\Omega\cos\omega\cos i\\ \cos\omega\sin i\end{pmatrix},
+\]
+with $\hat{\mathbf W}=\hat{\mathbf P}\times\hat{\mathbf Q}$. These are the columns of the rotation matrix from the perifocal to the inertial frame.
+
+\subsection{From position and velocity to elements}\label{th:state2el}
+The inverse map uses three vectors computed from $\mathbf r$ and $\mathbf v$: $\mathbf h=\mathbf r\times\mathbf v$, normal to the plane; the node vector $\mathbf n=\hat{\mathbf z}\times\mathbf h$, which lies in both the reference plane and the orbital plane and so points along the line of nodes, towards the ascending node; and $\mathbf e$. Then $a=-\mu/2\varepsilon$, $e=|\mathbf e|$, $\cos i=h_z/h$, $\cos\Omega=n_x/n$, $\cos\omega=\mathbf n\cdot\mathbf e/(ne)$ and $\cos\nu=\mathbf e\cdot\mathbf r/(er)$.
+
+An inverse cosine only returns angles in $[0,\pi]$, so each angle needs one more piece of information to place it in the correct half of the circle: $\Omega>\pi$ when $n_y<0$, $\omega>\pi$ when $e_z<0$ (perihelion below the reference plane), and $\nu>\pi$ when $\mathbf r\cdot\mathbf v<0$ (moving towards perihelion). When $e=0$ there is no perihelion, so $\omega$ and $\nu$ are undefined; when $i=0$ there is no line of nodes, so $\Omega$ is undefined. These are set to zero by convention.
+
+\subsection{Kepler's equation}\label{th:kepler}
+Time along an orbit is described by the eccentric anomaly $E$, defined by $r=a(1-e\cos E)$, and the mean anomaly $M=n(t-t_p)$, which grows uniformly from perihelion. They are related by Kepler's equation,
+\[
+M=E-e\sin E,
+\]
+and the true anomaly follows from $\tan(\nu/2)=\sqrt{(1+e)/(1-e)}\,\tan(E/2)$. Kepler's equation has no closed-form inverse, but Newton's method, $E\to E-(E-e\sin E-M)/(1-e\cos E)$, converges quickly; it is used to start the planets from their mean longitudes $L$, with $M=L-\varpi$.
+
+Kepler's equation also gives the time spent at large distances. The condition $r>a$ is $\cos E<0$, so $E$ runs from $\pi/2$ to $3\pi/2$. Over that arc $M$ increases by $\pi-e(\sin\tfrac{3\pi}2-\sin\tfrac\pi2)=\pi+2e$, so the fraction of each period spent beyond $r=a$ is
+\[
+\frac{\pi+2e}{2\pi}=\frac12+\frac e\pi.
+\]
+For the Molniya orbit, with $e=0.72$, this is 0.729: nearly three-quarters of each orbit is spent in the outer half, which is the purpose of that orbit.
+
+\section{Numerical integration}\label{th:numint}
+\subsection{Runge--Kutta and its energy error}\label{th:rk4}
+The classical fourth-order Runge--Kutta method samples the derivative four times per step and combines the samples so that the result agrees with the Taylor series of the exact solution to fourth order. The error per step is $O(h^5)$ and over a fixed time $O(h^4)$.
+
+Its effect on energy can be seen on the model oscillator $\dot y=i\omega y$, whose exact solution has constant $|y|$. One RK4 step multiplies $y$ by $R(i\theta)$, with $\theta=\omega h$ and $R(z)=1+z+z^2/2+z^3/6+z^4/24$. Then
+\[
+|R(i\theta)|^2=1-\frac{\theta^6}{72}+\frac{\theta^8}{576},
+\]
+so the quantity that should be conserved shrinks by about $\theta^6/72$ per step. Over a fixed time, $t/h$ steps, the loss is proportional to $h^5$. This is the factor of 32 per halving of the step observed for near-circular orbits. The loss is systematic, so the energy drifts steadily rather than oscillating.
+
+\subsection{Splitting and the leapfrog method}\label{th:leapfrog}
+For a system with Hamiltonian $H=T(\mathbf p)+V(\mathbf q)$ the two parts can each be solved exactly. Under $T$ alone the positions move in straight lines (a drift); under $V$ alone the momenta change at fixed positions (a kick). Each is the exact flow of a Hamiltonian, so each is a symplectic map, preserving phase-space volume and the Poincar\'e invariants. The leapfrog method composes them,
+\[
+\Phi_h=\varphi^T_{h/2}\circ\varphi^V_h\circ\varphi^T_{h/2},
+\]
+a half drift, a full kick and a half drift. Being a composition of symplectic maps it is symplectic.
+
+By the Baker--Campbell--Hausdorff formula, $\Phi_h$ is exactly the time-$h$ flow of a modified Hamiltonian
+\[
+\tilde H=H+h^2H_2+h^4H_4+\dots,
+\]
+where $H_2$ is built from Poisson brackets of $T$ and $V$. Because the composition is symmetric, only even powers of $h$ appear, and the method is second order. The numerical trajectory conserves $\tilde H$ almost exactly, for times that grow exponentially as $h$ decreases, so the true energy $H$ only oscillates within a band of width $O(h^2)$ and does not drift. The symmetric form also makes the method time-reversible: running it backwards with $-h$ retraces the steps.
+
+The kinetic energy and a potential that depends only on the distances between bodies are each unchanged by rotating or translating the whole system. By Noether's theorem each partial flow then conserves total angular momentum and total momentum exactly, and so does their composition. These are conserved to rounding error, not just approximately.
+
+\subsection{Yoshida's fourth-order method}
+If $S(h)$ is a symmetric second-order method, the composition $S(w_1h)\,S(w_0h)\,S(w_1h)$ has total step $(2w_1+w_0)h$ and leading error proportional to $(2w_1^3+w_0^3)h^3$. Requiring
+\[
+2w_1+w_0=1,\qquad 2w_1^3+w_0^3=0
+\]
+gives $w_0=-2^{1/3}w_1$ and
+\[
+w_1=\frac1{2-2^{1/3}},\qquad w_0=-\frac{2^{1/3}}{2-2^{1/3}}.
+\]
+The composition is still symmetric and symplectic, and is fourth order. Since $w_0<0$, the middle step runs backwards in time.
+
+\subsection{Velocity-dependent forces}\label{th:veldep}
+The relativistic correction depends on velocity, so the kick is no longer the exact flow of a potential. It is taken instead with the force evaluated at the mean of the old and new velocities,
+\[
+\mathbf v'=\mathbf v+h\,\mathbf a\!\left(\mathbf q,\tfrac12(\mathbf v+\mathbf v')\right),
+\]
+the implicit midpoint rule. Exchanging $\mathbf v$ and $\mathbf v'$ and reversing $h$ leaves this unchanged, so the method stays time-reversible. The equation is solved by fixed-point iteration; because the velocity-dependent term is about $10^{-8}$ of gravity, one iteration is enough.
+
+\subsection{Precession caused by the integrator}\label{th:intprec}
+The modified Hamiltonian $\tilde H$ of a symplectic method is close to, but not exactly, the Kepler Hamiltonian. Its extra terms are not of inverse-square form, so by Bertrand's theorem the numerical orbit precesses, at a rate proportional to $h^2$ for leapfrog and $h^4$ for Yoshida. With RK4 the same happens through its truncation error. For Mercury this spurious precession is large unless the step is small. Since all the effects studied are small, their secular rates add to first order:
+\[
+\dot\varpi_{\rm measured}=\dot\varpi_{\rm integrator}+\dot\varpi_{\rm physics}+O(\text{products of small rates}).
+\]
+A Newtonian run gives the first term alone, and subtracting it from a run with the added physics leaves the second. Products of the two are negligible as long as the added physics barely changes the orbit.
+
+\section{Perturbation theory}\label{th:perturb}
+\subsection{The Lagrange planetary equations}\label{th:lagrange}
+If a small extra acceleration $-\nabla\Phi_1$ acts on an orbit, the instantaneous position and velocity still define a Keplerian ellipse, the osculating orbit, but its elements now change slowly. Writing the perturbation as a disturbing function $R=-\Phi_1$, the elements obey Lagrange's equations. The ones used here are
+\[
+\dot\Omega=\frac{1}{na^2\sqrt{1-e^2}\sin i}\frac{\partial R}{\partial i},\qquad
+\dot\omega=\frac{\sqrt{1-e^2}}{na^2e}\frac{\partial R}{\partial e}-\frac{\cos i}{na^2\sqrt{1-e^2}\sin i}\frac{\partial R}{\partial i},
+\]
+and $\dot a=0$ whenever $R$ does not depend on the position along the orbit.
+
+When the perturbation is small, the elements change little over one orbit, and their steady drift is found by replacing $R$ with its average $\langle R\rangle$ over the mean anomaly. Two averages are needed repeatedly:
+\[
+\left\langle\left(\frac ar\right)^3\right\rangle=(1-e^2)^{-3/2},\qquad
+\left\langle\left(\frac ar\right)^3\sin^2(\omega+\nu)\right\rangle=\tfrac12(1-e^2)^{-3/2}.
+\]
+Both follow from $dM=(r^2/a^2\sqrt{1-e^2})\,d\nu$.
+
+The averaged equations predict secular rates. The numerical elements are osculating, and also contain short-period oscillations of relative size comparable to the perturbation, so the two agree to first order in the perturbation, not exactly.
+
+\subsection{Measuring perihelion motion}\label{th:measure}
+The longitude of perihelion $\varpi=\Omega+\omega$ adds an angle measured in the reference plane to one measured in the orbital plane. When the orbital plane is itself turning, this is not the same as the rotation of the perihelion within the orbit. The orbital frame rotates with angular velocity $\dot\Omega\hat{\mathbf z}+\dot i\,\hat{\mathbf n}+\dot\omega\hat{\mathbf h}$, whose component along $\hat{\mathbf h}$ is $\dot\omega+\dot\Omega\cos i$. That is the rotation of the perihelion within the orbital plane, and it differs from $\dot\varpi$ by
+\[
+\dot\varpi-(\dot\omega+\dot\Omega\cos i)=\dot\Omega(1-\cos i).
+\]
+For Mercury, with $i=7^\circ$ and its node regressing at about 450 arcseconds per century, the difference is about 3.4 arcseconds per century, which is why the two conventions bracket the classical values.
+
+\section{Small disturbances to a circular orbit}\label{th:circpert}
+A circular orbit at radius $a$ has speed $v=\sqrt{\mu/a}$. Increasing the speed by a fraction $\delta$ gives, from the vis-viva equation,
+\[
+\frac1{a'}=\frac2a-\frac{(1+\delta)^2}{a}\quad\Rightarrow\quad a'\approx a(1+2\delta),
+\]
+so $\Delta a=2a\delta$. The new orbit is slightly eccentric, but its main effect is on the period. From $n\propto a^{-3/2}$, $\Delta n=-\tfrac32n\,\Delta a/a$, and the two satellites drift apart along the track at the rate $a|\Delta n|$. Per orbit, of duration $2\pi/n$, the separation grows by
+\[
+a\cdot\tfrac32n\frac{\Delta a}{a}\cdot\frac{2\pi}n=3\pi\,\Delta a.
+\]
+The growth is linear in time. This is a general property of integrable systems: neighbouring orbits differ only in their frequencies, so their phases separate linearly, and the Lyapunov exponent is zero.
+
+\section{Physics of Earth satellites}\label{th:earth}
+\subsection{The geostationary radius}
+A geostationary satellite must go round once per rotation of the Earth relative to the stars, the sidereal day of 86\,164.09 s, not the 86\,400 s solar day, which is longer because the Earth also moves round the Sun. With $\omega_\oplus=2\pi/86\,164.09$ s, balancing gravity against the centripetal requirement gives
+\[
+\frac{\mu}{r^2}=\omega_\oplus^2r\quad\Rightarrow\quad r=\left(\frac{\mu}{\omega_\oplus^2}\right)^{1/3}.
+\]
+Since $r\propto T^{2/3}$, using the solar day instead overestimates the radius by a factor
+\[
+\left(\frac{86\,400}{86\,164.09}\right)^{2/3}\approx1.0018.
+\]
+
+\subsection{Oblateness}\label{th:j2}
+The Earth's rotation flattens it. Expanding its external potential in Legendre polynomials and keeping the largest term after the monopole,
+\[
+\Phi=-\frac{\mu}{r}\left[1-J_2\left(\frac{R_\oplus}{r}\right)^2P_2(\sin\varphi)\right],\qquad P_2(x)=\tfrac12(3x^2-1),
+\]
+with $\sin\varphi=z/r$. The extra term is $\Phi_{J_2}=\mu J_2R_\oplus^2(3z^2-r^2)/(2r^5)$, and its negative gradient is
+\[
+\mathbf a_{J_2}=-\frac32J_2\frac{\mu R_\oplus^2}{r^4}\left(\frac xr\Big(1-\frac{5z^2}{r^2}\Big),\ \frac yr\Big(1-\frac{5z^2}{r^2}\Big),\ \frac zr\Big(3-\frac{5z^2}{r^2}\Big)\right).
+\]
+In the equatorial plane, $z=0$, the attraction is $(\mu/r^2)[1+\tfrac32J_2(R_\oplus/r)^2]$, slightly stronger than for a sphere. A circular equatorial orbit with angular velocity $\omega_\oplus$ then needs $r^3=(\mu/\omega_\oplus^2)[1+\tfrac32J_2(R_\oplus/r)^2]$, which moves the geostationary radius outward by
+\[
+\frac{\delta r}{r}\approx\frac12J_2\left(\frac{R_\oplus}r\right)^2.
+\]
+
+\subsection{Secular effects of oblateness}\label{th:j2sec}
+The disturbing function is $R=-\Phi_{J_2}=-(\mu J_2R_\oplus^2/r^3)P_2(\sin\varphi)$. On the orbit, $\sin\varphi=\sin i\sin(\omega+\nu)$, and with the two averages of Section~\ref{th:lagrange},
+\[
+\langle R\rangle=\frac{n^2J_2R_\oplus^2}{4(1-e^2)^{3/2}}\left(2-3\sin^2i\right),
+\]
+using $\mu=n^2a^3$. Then
+\[
+\frac{\partial\langle R\rangle}{\partial i}=-\frac{3n^2J_2R_\oplus^2\sin i\cos i}{2(1-e^2)^{3/2}},\qquad
+\frac{\partial\langle R\rangle}{\partial e}=\frac{3n^2J_2R_\oplus^2\,e}{4(1-e^2)^{5/2}}\left(2-3\sin^2i\right),
+\]
+and Lagrange's equations give, with $p=a(1-e^2)$,
+\[
+\dot\Omega=-\frac32J_2\,n\left(\frac{R_\oplus}{p}\right)^2\cos i,\qquad
+\dot\omega=\frac34J_2\,n\left(\frac{R_\oplus}{p}\right)^2\left(5\cos^2i-1\right).
+\]
+For $\dot\omega$ the $\partial R/\partial e$ term contributes $\tfrac34(2-3\sin^2i)$ and the $\partial R/\partial i$ term $\tfrac32\cos^2i$, which together give $\tfrac34(5\cos^2i-1)$. The node regresses for prograde orbits. The perihelion stops moving when $\cos^2i=1/5$, at $i=63.43^\circ$, the critical inclination used by Molniya orbits.
+
+The perturbed potential does not depend on time, so the total energy $\tfrac12v^2+\Phi$ is conserved, and it is symmetric about the Earth's axis, so the angular momentum component $h_z$ is conserved. The magnitude and direction of $\mathbf h$ are not, and neither is the point-mass energy $\tfrac12v^2-\mu/r$. These conservation laws separate physical changes from numerical error.
+
+\subsection{A third body}\label{th:thirdbody}
+In a frame centred on the Earth, a third body of gravitational parameter $\mu_3$ at $\mathbf r_3$ pulls on the satellite, but it also accelerates the Earth itself, and the frame accelerates with the Earth. The satellite's acceleration relative to the Earth is the difference,
+\[
+\mathbf a_3=\mu_3\left[\frac{\mathbf r_3-\mathbf r}{|\mathbf r_3-\mathbf r|^3}-\frac{\mathbf r_3}{r_3^3}\right],
+\]
+a tidal acceleration. For $r\ll r_3$ the leading term comes from the potential $-(\mu_3r^2/r_3^3)P_2(\cos\psi)$, where $\psi$ is the angle between $\mathbf r$ and $\mathbf r_3$.
+
+For a circular satellite orbit and a perturber on a circular orbit, both can be averaged. Averaging $P_2(\cos\psi)$ over the perturber's orbit gives $-\tfrac12P_2(\cos\theta)$, where $\theta$ is the angle between $\mathbf r$ and the normal to the perturber's orbit; averaging over the satellite's orbit gives a further $-\tfrac12P_2(\cos i_r)$, where $i_r$ is the angle between the two orbital planes. Hence
+\[
+\langle R\rangle=\frac{n_3^2a^2}{8}\left(3\cos^2i_r-1\right),
+\]
+with $n_3^2=\mu_3/r_3^3$, and Lagrange's equation for the node, measured in the perturber's plane, gives
+\[
+\dot\Omega_r=-\frac34\frac{n_3^2}{n}\cos i_r.
+\]
+The satellite's orbit normal therefore precesses on a cone around the normal of the perturber's orbit. For the Sun the axis is the ecliptic pole, at angle $\epsilon=23.44^\circ$ from the Earth's axis. A geostationary orbit starts with its normal along the Earth's axis, so $i_r=\epsilon$, and the normal moves at the angular speed $|\dot\Omega_r|\sin\epsilon$ in a direction perpendicular to the plane containing the two axes. Its inclination to the equator therefore initially grows at
+\[
+\frac{di}{dt}=\frac34\frac{n_\odot^2}{n}\cos\epsilon\sin\epsilon=\frac38\frac{n_\odot^2}{n}\sin2\epsilon,
+\]
+with $n=\omega_\oplus$ for a geostationary orbit. The Moon acts the same way with its own $n_3$ and plane.
+
+\subsection{Radiation pressure}
+Sunlight of flux $S$ carries momentum flux $S/c$. A surface of area $A$ facing the Sun, with reflectivity $\rho$, absorbs and re-emits or reflects it, receiving a force of about $(S/c)A(1+\rho)$, so the acceleration of a satellite of mass $m$ is $(S/c)(A/m)(1+\rho)$. It is small, but its direction relative to the Sun is nearly constant, so its effect on the orbit accumulates over a year.
+
+\section{The N-body problem}\label{th:nbody}
+\subsection{Equations and conservation laws}
+For $N$ bodies,
+\[
+\ddot{\mathbf r}_i=\sum_{j\neq i}Gm_j\frac{\mathbf r_j-\mathbf r_i}{|\mathbf r_j-\mathbf r_i|^3}.
+\]
+The Hamiltonian $H=\sum_i p_i^2/2m_i-\sum_{i<j}Gm_im_j/r_{ij}$ is invariant under time translation, spatial translation and rotation, so energy, total momentum and total angular momentum are conserved. The centre of mass moves uniformly; subtracting its position and velocity puts it at rest at the origin, the barycentric frame. For $N\ge3$ there are no further general conserved quantities and the problem is not integrable.
+
+\subsection{Initial conditions from mean elements}
+JPL's approximate mean elements give, for each planet at J2000, $a$, $e$, $i$, the mean longitude $L$, $\varpi$ and $\Omega$, referred to the ecliptic and equinox of J2000. The code forms $\omega=\varpi-\Omega$ and $M=L-\varpi$, solves Kepler's equation for $E$, finds $\nu$, and builds the heliocentric state of Section~\ref{th:el2state} with $\mu=G(M_\odot+m)$. All bodies are then shifted to the barycentric frame.
+
+The units are AU, days and solar masses. In these units $GM_\odot=k^2$, where $k=0.01720209895$ is the Gaussian gravitational constant, and $c=299\,792\,458\times86\,400/1.495978707\times10^{11}=173.14$ AU per day.
+
+\section{The relativistic perihelion advance}\label{th:gr}
+\subsection{Geodesics in the Schwarzschild metric}
+Outside a spherical mass, general relativity gives the Schwarzschild metric. Its symmetries give two conserved quantities for a test body, energy and angular momentum per unit mass, $h=r^2\,d\phi/d\tau$. With $u=1/r$, the equation for the orbit becomes
+\[
+\frac{d^2u}{d\phi^2}+u=\frac{GM}{h^2}+\frac{3GM}{c^2}u^2.
+\]
+Without the last term this is the Newtonian (Binet) equation, whose solution $u_0=(GM/h^2)(1+e\cos\phi)$ is the Kepler ellipse. The last term is small. Substituting $u_0$ into it produces, among other terms, a term proportional to $\cos\phi$, which resonates with the left-hand side and generates a secular correction. The solution to first order is
+\[
+u\approx\frac{GM}{h^2}\left[1+e\cos\big((1-\delta)\phi\big)\right],\qquad \delta=\frac{3G^2M^2}{c^2h^2}.
+\]
+Perihelion recurs when $(1-\delta)\phi$ increases by $2\pi$, that is after $2\pi(1+\delta)$, so it advances by $2\pi\delta$ per orbit. With $h^2=GMa(1-e^2)$,
+\[
+\Delta\varpi=\frac{6\pi GM}{c^2a(1-e^2)}.
+\]
+The form of the relativistic correction to the equation of motion depends on the choice of coordinates, but the advance per orbit is an observable and does not.
+
+\subsection{The equation of motion used}
+In harmonic coordinates, the first post-Newtonian equation of motion of a test body around a mass $M$ adds to Newtonian gravity the acceleration
+\[
+\mathbf a_{\rm PN}=\frac{GM}{c^2r^3}\left[\left(\frac{4GM}{r}-v^2\right)\mathbf r+4(\mathbf r\cdot\mathbf v)\,\mathbf v\right],
+\]
+with $\mathbf r$ and $\mathbf v$ relative to the Sun. Its secular effect is the advance just derived. It is applied to every planet, and the Sun is given the opposite change of momentum, $-\sum_k(m_k/M_\odot)\mathbf a_{{\rm PN},k}$, so that total momentum stays exactly conserved. Each planet feels only the Sun's relativistic field; the relativistic interactions between planets are much smaller still.
+
+\subsection{The planetary budget}
+The other planets also make Mercury's perihelion advance, through Newtonian perturbations of the kind treated in Section~\ref{th:perturb}. These are about twelve times larger than the relativistic effect. Observations are made relative to the moving equinox, which itself precesses; that general precession is a property of the reference frame and is subtracted before comparing with theory. What remains should equal the sum of the planetary and relativistic advances, and before general relativity it fell short by about 43 arcseconds per century.
+
+\section{A Yukawa modification of gravity}\label{th:yukawa}
+\subsection{Origin}
+A static field $\phi$ carried by a particle of mass $m$ satisfies, instead of Poisson's equation, the screened equation
+\[
+\left(\nabla^2-\lambda^{-2}\right)\phi=4\pi G\rho,\qquad \lambda=\frac{\hbar}{mc}.
+\]
+For a point mass its solution is $\phi=-GMe^{-r/\lambda}/r$, which falls off exponentially beyond the range $\lambda$. If gravity had a small massive component, or if an extra weak force coupled to mass, the potential of the Sun would become
+\[
+\Phi=-\frac{GM_\odot}{r}\left(1+\alpha e^{-r/\lambda}\right),
+\]
+with $\alpha$ the strength relative to Newtonian gravity. The attraction is
+\[
+\mathbf a=-\frac{GM_\odot}{r^2}\left[1+\alpha\left(1+\frac r\lambda\right)e^{-r/\lambda}\right]\hat{\mathbf r},
+\]
+which is not an inverse square, so the orbits precess.
+
+\subsection{The averaged precession}
+The disturbing function is $R=GM_\odot\alpha\,e^{-r/\lambda}/r$. To average it, write $r=a(1-e\cos E)$ and $dM=(1-e\cos E)\,dE=(r/a)\,dE$:
+\[
+\left\langle\frac{e^{-r/\lambda}}{r}\right\rangle=\frac{1}{2\pi}\int_0^{2\pi}\frac{e^{-r/\lambda}}{r}\frac ra\,dE=\frac{e^{-a/\lambda}}{2\pi a}\int_0^{2\pi}e^{(ae/\lambda)\cos E}\,dE=\frac{e^{-a/\lambda}}{a}I_0\!\left(\frac{ae}\lambda\right),
+\]
+where $I_0$ is a modified Bessel function. With $dI_0/dx=I_1$,
+\[
+\frac{\partial\langle R\rangle}{\partial e}=\frac{GM_\odot\alpha}{\lambda}e^{-a/\lambda}I_1\!\left(\frac{ae}\lambda\right).
+\]
+Because the force is central, $R$ does not depend on $i$, and Lagrange's equation with $GM_\odot=n^2a^3$ gives
+\[
+\dot\omega=n\alpha\sqrt{1-e^2}\,\frac a{\lambda e}\,e^{-a/\lambda}I_1\!\left(\frac{ae}\lambda\right),\qquad
+\Delta\varpi=2\pi\alpha\sqrt{1-e^2}\,\frac a{\lambda e}\,e^{-a/\lambda}I_1\!\left(\frac{ae}\lambda\right)\ \text{per orbit}.
+\]
+For small $ae/\lambda$, $I_1(x)\approx x/2$ and $\Delta\varpi\approx\pi\alpha\sqrt{1-e^2}(a/\lambda)^2e^{-a/\lambda}$. The advance vanishes as $\lambda\to\infty$, where the extra term only rescales $G$ and the orbit stays closed, and as $\lambda\to0$, where the term is screened. It is largest when $\lambda$ is about half the orbital radius.
+
+\subsection{Constraints}
+If a precession smaller than $T$ cannot be detected, then at each range $\lambda$ strengths up to $|\alpha|_{\max}=T/(\Delta\varpi\text{ per unit }\alpha)$ are allowed. The relativistic advance per unit time scales as $n/[a(1-e^2)]\propto a^{-5/2}(1-e^2)^{-1}$ for every planet, while the Yukawa advance has a different dependence on $a$, set by $\lambda$. A Yukawa term tuned to give Mercury its 43 arcseconds per century would therefore give the other planets advances in different proportions from relativity, which is how several planets together can distinguish the two.
+
+\section{Chaos and Lyapunov exponents}\label{th:chaos}
+\subsection{Definition}
+A small displacement $\delta\mathbf x$ from a trajectory evolves, to first order, under the linearised flow, $\delta\mathbf x(t)=\mathsf M(t)\,\delta\mathbf x(0)$. The largest Lyapunov exponent is
+\[
+\lambda_{\rm L}=\lim_{t\to\infty}\frac1t\ln\frac{|\delta\mathbf x(t)|}{|\delta\mathbf x(0)|}.
+\]
+By Oseledets' theorem the limit exists and is the same for almost every initial direction. A positive exponent means nearby trajectories separate exponentially; its inverse, the Lyapunov time, is the horizon beyond which the orbit cannot be predicted from imperfectly known initial conditions.
+
+\subsection{Measuring it}
+The linearised growth cannot be followed directly by integrating two trajectories, because their separation soon becomes large and stops growing exponentially. Benettin's method avoids this. Two trajectories start a distance $d_0$ apart; at regular intervals $\tau$ their separation $d_k$ is measured and the second trajectory is moved back to distance $d_0$ along the same direction. Each interval contributes a stretching factor $d_k/d_0$, and since the linearised flow multiplies these factors,
+\[
+\lambda_{\rm L}\approx\frac{1}{k\tau}\sum_{j=1}^k\ln\frac{d_j}{d_0}.
+\]
+The rescaling keeps the separation in the linear regime, and also lets the displacement align with the most rapidly growing direction.
+
+\subsection{Regular orbits}
+An integrable system can be written in action--angle variables, with actions $J$ constant and angles $\theta=\theta_0+\omega(J)t$. A displacement in the actions changes the frequencies, so the angles separate as $\delta\theta\approx(\partial\omega/\partial J)\,\delta J\,t$, linearly in time; this is the result of Section~\ref{th:circpert}. The finite-time exponent is then about $\ln(1+ct)/t$, which falls roughly as $t^{-1}$ towards zero. A finite-time exponent that falls in this way indicates a regular orbit, while one that levels off at a positive value indicates chaos.
+
+\subsection{Where chaos arises}
+A small body orbiting the Sun near a planet feels the planet's periodic tugs. Where its orbital period is close to a ratio of small whole numbers with the planet's, the tugs add up coherently: a mean-motion resonance. Each resonance occupies a band of orbits whose width grows with the planet's mass. Close to the planet the resonances crowd together, and where neighbouring bands overlap, an orbit can wander from one to another and its motion becomes chaotic (Chirikov's overlap criterion). Wisdom applied this to the restricted three-body problem and found that, for a planet of mass ratio $\mu$, the overlap region extends about $1.3\,\mu^{2/7}a_{\rm p}$ either side of the planet's orbit. For Jupiter, with $\mu\approx1/1047$, that is about 0.9 AU, so orbits between roughly 4.3 and 6.1 AU are chaotic, while orbits well inside, such as in most of the asteroid belt, are regular apart from narrow resonant zones.

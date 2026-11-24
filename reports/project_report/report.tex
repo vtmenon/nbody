@@ -1,0 +1,156 @@
+\documentclass[11pt,a4paper]{report}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=3em
+
+\lstset{language=Python, basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
+        breaklines=true, showstringspaces=false, numbers=left, numberstyle=\tiny, numbersep=6pt,
+        xleftmargin=1.5em, tabsize=4, upquote=true}
+
+\title{Orbit Simulation of Planets: the N-Body Problem\\[6pt]\large Study-Oriented Project report}
+\author{Vishnu TM (2024B5PS1148G)\\[4pt] Supervised by Prof. Prasanta Kumar Das\\[4pt] BITS Pilani, K K Birla Goa Campus}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This project builds and validates numerical orbit integrators and uses them to measure small departures from Keplerian motion, from Earth satellites to the perihelion of Mercury. In the first phase a two-body propagator with a modular force model was tested against exact results: Kepler's third law is reproduced to $10^{-9}$ or better, the conversion between states and orbital elements to machine precision, the $J_2$ secular rates of an inclined orbit to within 1\%, and the Sun-driven tilt of a geostationary orbit to 0.3\%. A small perturbation of a circular orbit grows linearly, as expected for an integrable system. In the second phase a solar-system integrator with symplectic methods was built and validated, and used to measure Mercury's perihelion advance. The relativistic contribution comes out at 42.9805 arcseconds per century, equal to the analytic value, and the Newtonian contribution of the planets agrees with Clemence's classical values to within 0.5\%, with the remaining difference traced to the choice of reference plane. A Yukawa modification of gravity was then studied: its orbit-averaged precession was derived in closed form and confirmed by integration, bounds on its strength were found, and the pattern of precession across the inner planets was shown to distinguish it from general relativity. Finally, Lyapunov exponents were measured for orbits near Jupiter, giving a Lyapunov time of about 45 years in Jupiter's chaotic zone and zero for regular orbits.
+\end{abstract}
+
+\tableofcontents
+
+\chapter{Introduction}\label{ch:intro}
+\section{Aims}
+The gravitational N-body problem has no general solution beyond two bodies, so its study relies on numerical integration. The value of an integration, however, depends on knowing how much of what it shows is physics and how much is error. This project approaches the problem in two phases. The first builds a propagator for Earth satellites and tests it against problems with exact answers: Kepler orbits, the geostationary radius, and the secular effects of the Earth's oblateness and of the Sun. The second extends it to the Sun and planets, adds general relativity, and uses the result to reproduce the anomalous advance of Mercury's perihelion, to test a modification of gravity, and to measure chaos.
+
+\section{The thread through the project}
+Among central forces, only the inverse-square law and the linear force produce bound orbits that close on themselves (Bertrand's theorem). Almost every effect studied here is a departure from the inverse-square law: the Earth's oblateness, a distant third body, general relativity, a Yukawa term, and even the small errors of a numerical integrator. Each one makes the orbit precess, and the rate of precession is how each is measured. The integrator's own precession turns out to matter as much as the physics: much of the method of Phase 2 consists of measuring it and removing it.
+
+\section{Structure of the report}
+Chapter~\ref{ch:theory} derives the physics and mathematics behind every formula the code relies on or is checked against. Chapters~\ref{ch:phase1} and~\ref{ch:phase2} describe the implementation and results of the two phases, referring back to the theory rather than repeating it. Chapter~\ref{ch:conclusions} summarises the results, their limitations, and a possible extension. Appendix~\ref{app:running} explains how to run the code, and Appendices~\ref{app:code1}--\ref{app:codefig} list it in full.
+
+\section{Code}
+The code is written in Python 3 with NumPy, SciPy and Matplotlib. Phase 1 is in \texttt{phase1/} and works in SI units, with $\mu=GM_\oplus=3.986004418\times10^{14}\ \mathrm{m^3\,s^{-2}}$, $R_\oplus=6.378137\times10^{6}$ m, $J_2=1.08263\times10^{-3}$ and the sidereal rotation rate $\omega_\oplus=2\pi/86164.0905\ \mathrm{s^{-1}}$. Phase 2 is in \texttt{phase2/}, in four folders: \texttt{nbody\_integrator}, \texttt{mercury\_precession}, \texttt{yukawa\_gravity} and \texttt{lyapunov\_chaos}. It works in astronomical units, days and solar masses. Every result quoted in Chapters~\ref{ch:phase1} and~\ref{ch:phase2} is printed by one of the scripts listed in the appendices.
+
+\chapter{Theory}\label{ch:theory}
+\input{theory_body}
+
+\input{phase1_ch}
+
+\input{phase2_ch}
+
+\chapter{Conclusions}\label{ch:conclusions}
+\section{Results}
+The two-body propagator of Phase 1 conserves energy and angular momentum to between $10^{-12}$ and $10^{-9}$, reproduces Kepler's third law to $10^{-9}$ or better, and converts between states and orbital elements to machine precision. Its modular force model reproduces the first-order $J_2$ secular rates to within 1\%, the geostationary radius and its $J_2$ correction, and the inclination drift caused by the Sun to 0.3\%. A small change in a circular orbit's speed makes the two orbits separate linearly in time, at exactly the rate predicted from the change in period.
+
+The convergence study of Phase 1 showed that RK4 produces a spurious apsidal precession that, at practical step sizes, is comparable to the relativistic effect on an eccentric orbit. This shaped Phase 2. The symplectic integrators built there bound the energy error, conserve angular momentum to rounding error and are time-reversible, but a fixed-step integrator still precesses on its own. Measuring that precession in a Newtonian run and subtracting it gave Mercury's relativistic perihelion advance as 42.9805 arcseconds per century, equal to the analytic value, and 42.9725 with all the planets present. The Newtonian effect of the planets, 529.2 arcseconds per century measured in the fixed ecliptic and 532.5 within Mercury's orbital plane, brackets Clemence's 531.5, and together with relativity brackets the observed $574.1\pm0.65$.
+
+For a Yukawa modification of gravity, the orbit-averaged precession was derived in closed form and agreed with direct integration to within $7\times10^{-4}$ over ranges from 0.1 to 3 AU. With the precision of Clemence's comparison, Mercury excludes strengths above $4.5\times10^{-9}$ at a range of 0.19 AU. A Yukawa force tuned to give Mercury the full relativistic advance would give the other inner planets a different pattern of advances, so several planets together can distinguish it from general relativity.
+
+Lyapunov exponents measured by Benettin's method gave a Lyapunov time of 43 to 47 years for a particle in Jupiter's chaotic zone, and exponents falling to zero as $1/t$ for a particle in the asteroid belt and for the real Jupiter--Saturn system. The raw separation of neighbouring orbits grows linearly for regular motion, as in the two-body problem of Phase 1, and exponentially for chaotic motion.
+
+\section{Limitations}
+The integrators use a fixed step, so their own precession had to be measured and subtracted; this is accurate to first order in the small effects studied, and was checked by halving the step, but an integrator that solves the Kepler motion exactly between kicks, such as the Wisdom--Holman method, would avoid the problem. The planets were started from JPL's mean elements rather than a full ephemeris, and the relativistic term is the test-particle form, acting between the Sun and each planet only. In Phase 1 the Sun was modelled on a circular orbit, and the Moon and radiation pressure were estimated but not simulated. The Yukawa bounds use a historical tolerance and serve to demonstrate the method rather than to compete with modern limits. The Lyapunov exponents come from single trajectories and are therefore estimates of the exponent of each region, accurate to about 10\%.
+
+\section{A possible extension}
+The same tools could be applied to the Kozai--Lidov mechanism. In a hierarchical triple, a distant third body drives slow oscillations in which the inner orbit exchanges eccentricity and inclination; relativistic apsidal precession of the inner orbit can suppress them. Integrating the orbit-averaged equations with the relativistic term added would test this against the analytic maximum eccentricity $e_{\max}=\sqrt{1-\tfrac53\cos^2i_0}$ reached without relativity. It was not pursued in this project.
+
+\appendix
+
+\chapter{Running the code}\label{app:running}
+The scripts need Python 3 with NumPy, SciPy and Matplotlib. Each script can be run directly, for example \texttt{python altitude\_survey.py} from inside \texttt{phase1/}. The Phase 2 scripts locate \texttt{nbody\_integrator/nbody.py} relative to their own folder, so the four Phase 2 folders must stay together inside \texttt{phase2/}. Scripts that make figures save them in a \texttt{figures/} folder beside the script and then display them.
+
+\begin{center}
+\small
+\begin{tabular}{llr}
+\hline
+Script & Produces & Runtime\\
+\hline
+\multicolumn{3}{l}{\texttt{phase1/}}\\
+\quad\texttt{testroundtrip.py} & Round-trip test of the element maps & $<1$ s\\
+\quad\texttt{convergence.py} & RK4 convergence, spurious apsidal drift & 4 s\\
+\quad\texttt{altitude\_survey.py} & Periods, element stability, second law & 3 s\\
+\quad\texttt{stability.py} & Separation after a small perturbation & 1 s\\
+\quad\texttt{geosurvey.py} & Geostationary radius, longitude, $J_2$, Sun & 5 s\\
+\quad\texttt{j2validation.py} & $J_2$ secular rates and conservation & 5 s\\
+\multicolumn{3}{l}{\texttt{phase2/nbody\_integrator/}}\\
+\quad\texttt{validate\_integrators.py} & Integrator validation & 2 min\\
+\multicolumn{3}{l}{\texttt{phase2/mercury\_precession/}}\\
+\quad\texttt{precession\_floor.py} & Integrator's own precession & 1 min\\
+\quad\texttt{precession.py} & Mercury runs A--D & 5 min\\
+\quad\texttt{planet\_contributions.py} & Contribution of each planet & 5 min\\
+\multicolumn{3}{l}{\texttt{phase2/yukawa\_gravity/}}\\
+\quad\texttt{validate\_yukawa.py} & Yukawa formula against integration & 4 min\\
+\quad\texttt{constraints.py} & Yukawa bounds & 1 s\\
+\multicolumn{3}{l}{\texttt{phase2/lyapunov\_chaos/}}\\
+\quad\texttt{lyapunov.py} & Lyapunov exponents & 3 min\\
+\hline
+\end{tabular}
+\end{center}
+Runtimes are approximate, measured on a two-core machine. The Phase 1 figures in this report were made with the script in Appendix~\ref{app:codefig}, which uses the Phase 1 modules.
+
+\chapter{Phase 1 code}\label{app:code1}
+\section{\texttt{twobody\_propagator.py}}
+Constants, force terms, RK4 integrator, initial conditions and conversion between states and orbital elements.
+\lstinputlisting{code/phase1/twobody_propagator.py}
+\section{\texttt{survey\_tools.py}}
+Shared analysis functions: analytic period, conservation diagnostics, period measurement, element histories and angle fitting.
+\lstinputlisting{code/phase1/survey_tools.py}
+\section{\texttt{testroundtrip.py}}
+\lstinputlisting{code/phase1/testroundtrip.py}
+\section{\texttt{convergence.py}}
+\lstinputlisting{code/phase1/convergence.py}
+\section{\texttt{altitude\_survey.py}}
+\lstinputlisting{code/phase1/altitude_survey.py}
+\section{\texttt{stability.py}}
+\lstinputlisting{code/phase1/stability.py}
+\section{\texttt{geosurvey.py}}
+\lstinputlisting{code/phase1/geosurvey.py}
+\section{\texttt{j2validation.py}}
+\lstinputlisting{code/phase1/j2validation.py}
+
+\chapter{Phase 2 code}\label{app:code2}
+\section{\texttt{nbody\_integrator/nbody.py}}
+Units, planetary elements and masses, initial conditions, pairwise accelerations, the three integrators, and diagnostics.
+\lstinputlisting{code/phase2/nbody_integrator/nbody.py}
+\section{\texttt{nbody\_integrator/validate\_integrators.py}}
+\lstinputlisting{code/phase2/nbody_integrator/validate_integrators.py}
+\section{\texttt{mercury\_precession/precession\_floor.py}}
+\lstinputlisting{code/phase2/mercury_precession/precession_floor.py}
+\section{\texttt{mercury\_precession/precession.py}}
+\lstinputlisting{code/phase2/mercury_precession/precession.py}
+\section{\texttt{mercury\_precession/planet\_contributions.py}}
+\lstinputlisting{code/phase2/mercury_precession/planet_contributions.py}
+\section{\texttt{yukawa\_gravity/yukawa.py}}
+\lstinputlisting{code/phase2/yukawa_gravity/yukawa.py}
+\section{\texttt{yukawa\_gravity/validate\_yukawa.py}}
+\lstinputlisting{code/phase2/yukawa_gravity/validate_yukawa.py}
+\section{\texttt{yukawa\_gravity/constraints.py}}
+\lstinputlisting{code/phase2/yukawa_gravity/constraints.py}
+\section{\texttt{lyapunov\_chaos/lyapunov.py}}
+\lstinputlisting{code/phase2/lyapunov_chaos/lyapunov.py}
+
+\chapter{Figure script}\label{app:codefig}
+The four Phase 1 figures were made with this script, run as \texttt{python make\_phase1\_figs.py <phase1 folder> <output folder>}.
+\lstinputlisting{code/figures/make_phase1_figs.py}
+
+\begin{thebibliography}{99}
+\bibitem{curtis} H.\,D.\ Curtis, \emph{Orbital Mechanics for Engineering Students}.
+\bibitem{vallado} D.\,A.\ Vallado, \emph{Fundamentals of Astrodynamics and Applications}.
+\bibitem{goldstein} H.\ Goldstein, C.\ Poole and J.\ Safko, \emph{Classical Mechanics}, 3rd ed., Addison-Wesley (2002).
+\bibitem{murray} C.\,D.\ Murray and S.\,F.\ Dermott, \emph{Solar System Dynamics}, Cambridge University Press (1999).
+\bibitem{hairer} E.\ Hairer, C.\ Lubich and G.\ Wanner, \emph{Geometric Numerical Integration}, 2nd ed., Springer (2006).
+\bibitem{yoshida} H.\ Yoshida, ``Construction of higher order symplectic integrators'', Phys.\ Lett.\ A 150, 262 (1990).
+\bibitem{weinberg} S.\ Weinberg, \emph{Gravitation and Cosmology}, Wiley (1972).
+\bibitem{clemence} G.\,M.\ Clemence, ``The relativity effect in planetary motions'', Rev.\ Mod.\ Phys.\ 19, 361 (1947).
+\bibitem{standish} E.\,M.\ Standish, ``Keplerian elements for approximate positions of the major planets'', JPL Solar System Dynamics.
+\bibitem{benettin} G.\ Benettin, L.\ Galgani, A.\ Giorgilli and J.-M.\ Strelcyn, ``Lyapunov characteristic exponents for smooth dynamical systems and for Hamiltonian systems'', Meccanica 15, 9 (1980).
+\bibitem{wisdom} J.\ Wisdom, ``The resonance overlap criterion and the onset of stochastic behavior in the restricted three-body problem'', Astron.\ J.\ 85, 1122 (1980).
+\end{thebibliography}
+
+\end{document}

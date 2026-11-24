@@ -1,0 +1,201 @@
+\chapter{Phase 2: N-body dynamics and general relativity}\label{ch:phase2}
+Phase 2 extends the propagator to the full N-body problem and adds general-relativistic corrections. It has four parts: an N-body integrator with symplectic methods, the relativistic perihelion precession of Mercury, a comparison with a Yukawa-type modification of gravity, and chaos and Lyapunov exponents. The code is in \texttt{phase2/} and listed in Appendix~\ref{app:code2}.
+
+Units are astronomical units, days and solar masses, with $GM_\odot=k^2=2.959122\times10^{-4}\ \mathrm{AU^3\,day^{-2}}$ ($k=0.01720209895$, the Gaussian gravitational constant) and $c=173.1446$ AU per day. Coordinates are the ecliptic and equinox of J2000.
+
+\section{The N-body integrator}\label{p2:nbody}
+\subsection{Implementation}
+The module \texttt{nbody.py} holds the Sun and the eight planets (the Earth and Moon combined at their barycentre) as $N\times3$ arrays of positions and velocities, with a length-$N$ array of gravitational parameters. Accelerations are the pairwise sum of Section~\ref{th:nbody}, computed for all pairs at once with array broadcasting. The planets are started from JPL's approximate mean elements at J2000, with the Sun-to-planet mass ratios recommended by the IAU; each planet's mean anomaly is converted to a heliocentric state through Kepler's equation, and the system is shifted to the barycentric frame (Section~\ref{th:nbody}).
+
+Three integrators share the same acceleration function: leapfrog in drift--kick--drift form, Yoshida's fourth-order composition of leapfrog, and classical RK4 for comparison (Sections~\ref{th:rk4}--\ref{th:veldep}). When the acceleration depends on velocity, as the relativistic term of Section~\ref{p2:mercury} does, the kick uses the implicit midpoint rule, solved by one fixed-point iteration; this keeps the scheme time-reversible.
+
+\subsection{Validation}
+The checks are in \texttt{validate\_integrators.py}. For the Sun and the Earth--Moon barycentre alone, the period measured over 20 years with Yoshida at one-day steps was 365.257798 days, against 365.257773 days from Kepler's third law, a relative difference of $7\times10^{-8}$.
+
+For the Sun, Jupiter and Saturn over 10\,000 years with a step of 20 days:
+\begin{center}
+\begin{tabular}{lccc}
+\hline
+Method & Max $|\Delta E/E|$ & Final $|\Delta E/E|$ & Max $|\Delta\mathbf L|/|\mathbf L|$\\
+\hline
+Leapfrog & $1.8\times10^{-5}$ & $9.8\times10^{-7}$ & $4\times10^{-14}$\\
+Yoshida & $4.5\times10^{-8}$ & $1.7\times10^{-8}$ & $6\times10^{-14}$\\
+RK4 & $2.9\times10^{-6}$ & $2.9\times10^{-6}$ & $1.2\times10^{-6}$\\
+\hline
+\end{tabular}
+\end{center}
+The energy error of the two symplectic methods stays within a fixed band for the whole run, while that of RK4 grows steadily and is still growing at the end (Figure~\ref{fig:energy}). The symplectic methods also conserve angular momentum to rounding error, as they must for pairwise central forces (Section~\ref{th:leapfrog}), while RK4 does not.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/energy_long_run.png}
+\caption{Relative energy error for the Sun, Jupiter and Saturn over 10\,000 years with a step of 20 days.}
+\label{fig:energy}
+\end{figure}
+
+The convergence order was measured on the Sun--Mercury system over 10 orbits (Figure~\ref{fig:convergence}). Each halving of the step reduced the largest energy error by 4.0 for leapfrog, 16.0 for Yoshida and 32.0 for RK4, confirming second and fourth order for the symplectic methods.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/convergence.png}
+\caption{Largest relative energy error against step size for the Sun--Mercury system over 10 orbits.}
+\label{fig:convergence}
+\end{figure}
+
+To test reversibility, the Sun--Jupiter--Saturn system was run forward 10\,000 steps of 20 days, its velocities were reversed, and it was run back the same number of steps. Leapfrog and Yoshida returned to within $2\times10^{-11}$ and $7\times10^{-11}$ AU of the starting positions, which is accumulated rounding error. RK4 missed by $3.5\times10^{-4}$ AU.
+
+Finally the Sun and all eight planets were run for 1000 years with Yoshida at one-day steps. The energy error stayed below $2.2\times10^{-8}$. The heliocentric semi-major axes of the inner planets varied by at most $10^{-4}$ of their values. Those of the outer planets varied by up to $7\times10^{-3}$, mainly because heliocentric osculating elements of distant planets are disturbed by the Sun's own motion about the barycentre.
+
+\section{The perihelion precession of Mercury}\label{p2:mercury}
+\subsection{The relativistic term}
+Each planet receives the first post-Newtonian acceleration of Section~\ref{th:gr},
+\[
+\mathbf a_{\rm PN}=\frac{GM_\odot}{c^2r^3}\left[\left(\frac{4GM_\odot}{r}-v^2\right)\mathbf r+4(\mathbf r\cdot\mathbf v)\,\mathbf v\right],
+\]
+with $\mathbf r$ and $\mathbf v$ relative to the Sun, and the Sun receives the opposite change of momentum. The predicted advance, $6\pi GM_\odot/[c^2a(1-e^2)]$ per orbit, is 42.9805 arcseconds per century for Mercury.
+
+\subsection{The integrator's own precession}
+A fixed-step integrator adds a slow precession of its own (Section~\ref{th:intprec}). For the Sun and Mercury alone, with Newtonian gravity, where the true precession is zero, Yoshida gave (\texttt{precession\_floor.py}):
+\begin{center}
+\begin{tabular}{rrr}
+\hline
+Step (days) & Steps per orbit & Spurious rate (arcsec per century)\\
+\hline
+1.0 & 88 & $-18596$\\
+0.5 & 176 & $-1183$\\
+0.25 & 352 & $-74.3$\\
+0.1 & 880 & $-1.90$\\
+\hline
+\end{tabular}
+\end{center}
+The rate falls by 16 per halving, as expected at fourth order. Even at 880 steps per orbit the error is 4\% of the relativistic effect. It is therefore measured in a Newtonian run and subtracted from a run that is identical except for the physics being added. The subtraction is exact to the extent that the added physics barely changes Mercury's orbit, and it was checked in a separate 100-year test by repeating the Sun--Mercury relativistic measurement at a step of 0.05 days, where the spurious rate is 16 times smaller: the result was unchanged to $10^{-4}$ arcseconds per century.
+
+\subsection{Method}
+Four runs of 200 years were made with Yoshida at a step of 0.1 day (730\,500 steps; \texttt{precession.py}): (A) the Sun and Mercury with Newtonian gravity, (B) the same with the relativistic term, (C) the Sun and all eight planets with Newtonian gravity, and (D) the same with the relativistic term. In each, Mercury's heliocentric osculating elements were computed once per day, and the longitude of perihelion $\varpi=\Omega+\omega$ was unwrapped and fitted with a straight line. Differences between runs isolate each effect: B $-$ A is relativity alone, C $-$ A is the effect of the planets, and D $-$ C is relativity with the planets present.
+
+\subsection{Results}
+\begin{center}
+\begin{tabular}{lr}
+\hline
+Quantity & Arcsec per century\\
+\hline
+Integrator's own precession (A) & $-1.9032$\\
+Relativity, Sun and Mercury only (B $-$ A) & 42.9805\\
+Relativity with all planets present (D $-$ C) & 42.9725\\
+Planets, Newtonian (C $-$ A) & 529.16\\
+Planets and relativity together (D $-$ A) & 572.14\\
+\hline
+\end{tabular}
+\end{center}
+The relativistic precession matches the analytic value of 42.9805 arcseconds per century to all the digits shown. With the planets present it is 0.02\% smaller, because the planets slightly change Mercury's orbit (Figure~\ref{fig:mercury}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/mercury_precession.png}
+\caption{Left: the advance of Mercury's perihelion caused by the planets, with and without relativity. Right: the relativistic part alone, with and without the other planets, against the analytic rate.}
+\label{fig:mercury}
+\end{figure}
+
+The contribution of each planet was found from separate runs of the Sun, Mercury and that planet, again subtracting the Sun--Mercury run (\texttt{planet\_contributions.py}), and is compared with Clemence's classical values.
+\begin{center}
+\begin{tabular}{lrrr}
+\hline
+Planet & Fixed ecliptic & In Mercury's orbital plane & Clemence (1947)\\
+\hline
+Venus & 275.924 & 277.373 & 277.856\\
+Earth--Moon & 90.102 & 90.849 & 90.038\\
+Mars & 2.465 & 2.479 & 2.536\\
+Jupiter & 152.974 & 154.081 & 153.584\\
+Saturn & 7.289 & 7.341 & 7.302\\
+Uranus & 0.138 & 0.139 & 0.141\\
+Neptune & 0.043 & 0.043 & 0.042\\
+\hline
+Sum & 528.935 & 532.305 & 531.499\\
+\hline
+\end{tabular}
+\end{center}
+The two columns of simulated values differ in how the perihelion angle is measured (Section~\ref{th:measure}). Mercury's node regresses at 452.3 arcseconds per century (from runs C and A), so the rotation of the perihelion within the orbital plane exceeds $\dot\varpi$ by $|\dot\Omega|(1-\cos i)\approx3.4$ arcseconds per century. Clemence's values lie between the two conventions, and the totals agree with his to within 0.5\%. The remaining differences for individual planets are of the size expected from this choice of reference plane, together with the use of mean J2000 elements and modern masses.
+
+The same comparison can be made with observation. Clemence gives an observed advance of $5599.74\pm0.41$ arcseconds per century relative to the moving equinox, of which $5025.645\pm0.50$ is the general precession of the equinoxes, a property of the reference frame rather than of Mercury's orbit. The remaining $574.10\pm0.65$ arcseconds per century should equal the planetary and relativistic contributions together. The simulation gives 572.14 in the fixed ecliptic and $532.53+42.97=575.50$ in Mercury's orbital plane, which bracket the observed value. Without the relativistic term the simulated values fall short by about 43 arcseconds per century, which is the historical anomaly that general relativity resolved.
+
+\section{A Yukawa modification of gravity}\label{p2:yukawa}
+\subsection{Validation of the precession formula}
+The Yukawa force and its orbit-averaged precession are derived in Section~\ref{th:yukawa} and implemented in \texttt{yukawa.py}:
+\[
+\Delta\varpi=2\pi\alpha\sqrt{1-e^2}\,\frac{a}{\lambda e}\,e^{-a/\lambda}\,I_1\!\left(\frac{ae}{\lambda}\right)\ \text{per orbit}.
+\]
+The formula was checked against direct integration of the Sun and Mercury, subtracting the integrator's precession as in Section~\ref{p2:mercury} (\texttt{validate\_yukawa.py}). For each range, $\alpha$ was chosen so that the formula gives 100 arcseconds per century, and the system was integrated for 100 years.
+\begin{center}
+\begin{tabular}{rrrr}
+\hline
+$\lambda$ (AU) & $\alpha$ & Simulated (arcsec per century) & Ratio to formula\\
+\hline
+0.1 & $1.13\times10^{-6}$ & 100.000 & 1.0000\\
+0.2 & $6.89\times10^{-7}$ & 100.001 & 1.0000\\
+0.387 & $1.03\times10^{-6}$ & 100.002 & 1.0000\\
+0.387 & $-1.03\times10^{-6}$ & $-100.002$ & 1.0000\\
+1.0 & $3.73\times10^{-6}$ & 100.010 & 1.0001\\
+3.0 & $2.60\times10^{-5}$ & 100.068 & 1.0007\\
+\hline
+\end{tabular}
+\end{center}
+A positive $\alpha$ advances the perihelion, and the formula holds for both signs.
+
+\subsection{Constraints}
+If a precession smaller than some tolerance $T$ would go unnoticed, the largest strength allowed at range $\lambda$ is $T$ divided by the precession per unit $\alpha$ (\texttt{constraints.py}). Taking $T=0.65$ arcseconds per century, the uncertainty in Clemence's comparison of Mercury's observed and predicted advance, gives the curves of Figure~\ref{fig:yukawa}. The same $T$ is used for Venus, the Earth--Moon barycentre and Mars to compare their sensitivity; it is not their actual observational uncertainty.
+
+\begin{center}
+\begin{tabular}{lrr}
+\hline
+Planet & Most sensitive $\lambda$ (AU) & Smallest $|\alpha|_{\max}$\\
+\hline
+Mercury & 0.188 & $4.5\times10^{-9}$\\
+Venus & 0.358 & $1.1\times10^{-8}$\\
+Earth--Moon & 0.495 & $1.9\times10^{-8}$\\
+Mars & 0.767 & $3.5\times10^{-8}$\\
+\hline
+\end{tabular}
+\end{center}
+Each planet is most sensitive to ranges of about half its orbital radius. Mercury gives the tightest bound at short range, while at ranges beyond a few AU the four planets give similar bounds.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/yukawa_constraints.png}
+\caption{Yukawa strengths excluded by a precession tolerance of 0.65 arcseconds per century (above each solid curve), and the strength that would give Mercury the full 43 arcseconds per century (dashed).}
+\label{fig:yukawa}
+\end{figure}
+
+The dashed curve asks whether a Yukawa force could replace general relativity. With $\alpha=2.95\times10^{-7}$ at $\lambda=0.188$ AU it gives Mercury exactly 42.98 arcseconds per century. It then predicts 9.82, 2.65 and 0.22 arcseconds per century for Venus, the Earth--Moon barycentre and Mars, where general relativity predicts 8.62, 3.84 and 1.35. The two theories depend on distance differently, so the precession of several planets together distinguishes them, even where Mercury alone cannot.
+
+These bounds reproduce the method used in tests of gravity, not current limits. Modern ephemerides measure perihelion motion far more precisely than Clemence could, and for very long ranges the graviton mass is constrained much more tightly by gravitational waves: the near-simultaneous arrival of gravitational and electromagnetic signals from the neutron-star merger GW170817.
+
+\section{Chaos and Lyapunov exponents}\label{p2:chaos}
+\subsection{Method}
+The largest Lyapunov exponent is measured with Benettin's rescaling method (Section~\ref{th:chaos}; \texttt{lyapunov.py}). A reference trajectory and a copy displaced by $d_0=10^{-9}$ AU are integrated together. Once a year their separation $d$ is measured, $\ln(d/d_0)$ is added to a running sum, and the copy's position and velocity offsets are rescaled back to size $d_0$ along the same direction. The finite-time exponent is the running sum divided by the elapsed time.
+
+Three cases were integrated for 3000 years with Yoshida at a step of 2 days (20 days for the third): a massless particle at $a=2.0$ AU in the inner asteroid belt, a massless particle at $a=4.2$ AU, both with $e=0.05$ in Jupiter's orbital plane and moving under the Sun and Jupiter; and the real Sun--Jupiter--Saturn system with Saturn's position displaced. The particle at 4.2 AU lies near the inner edge of the zone around Jupiter's orbit where resonances overlap, which extends about $1.3\,\mu^{2/7}a_{\rm J}\approx0.9$ AU either side of Jupiter. Particles at 4.6 and 6.0 AU were also chaotic, but Jupiter ejected them from the system, so they were not used.
+
+\subsection{Results}
+\begin{center}
+\begin{tabular}{lccc}
+\hline
+Case & Exponent at 300 yr & At 1000 yr & At 3000 yr\\
+\hline
+Particle at 2.0 AU & $2.3\times10^{-2}$ & $8.1\times10^{-3}$ & $2.3\times10^{-3}$\\
+Particle at 4.2 AU & $3.2\times10^{-2}$ & $1.6\times10^{-2}$ & $2.5\times10^{-2}$\\
+Sun, Jupiter, Saturn & $1.7\times10^{-2}$ & $6.2\times10^{-3}$ & $2.5\times10^{-3}$\\
+\hline
+\end{tabular}
+\end{center}
+(Exponents in units of yr$^{-1}$.) For the particle at 2.0 AU and for Jupiter and Saturn the finite-time exponent falls steadily, with log--log slopes of $-1.13$ and $-0.84$ between 1000 and 3000 years, as expected when the true exponent is zero (Section~\ref{th:chaos}). For the particle at 4.2 AU it does not fall. Averaged over the last 1500 years it is $2.32\times10^{-2}$ yr$^{-1}$, a Lyapunov time of 43 years, or about four orbits of Jupiter. Repeating that run with a step of 1 day gave $2.11\times10^{-2}$ yr$^{-1}$, or 47 years. Exact agreement is not expected, because after a few Lyapunov times the two runs follow different trajectories; the exponent is a property of the chaotic region, and the two estimates agree to within 10\%.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/lyapunov.png}
+\caption{Left: finite-time Lyapunov exponents. Right: separation of neighbouring orbits without rescaling, starting from $10^{-9}$ AU.}
+\label{fig:lyapunov}
+\end{figure}
+
+The right-hand panel of Figure~\ref{fig:lyapunov} follows the raw separation without rescaling. For the regular particle it grows linearly, from differences in orbital period, exactly as for the two-body problem in Phase 1 (Section~\ref{p1:stab}). For the chaotic particle it grows by five orders of magnitude in 400 years, in bursts separated by quieter intervals. These bursts are typical of a chaotic orbit that spends part of its time near regular regions, and they are also why its finite-time exponent fluctuates before settling.
+
+The real Jupiter--Saturn system shows no measurable chaos over 3000 years. This does not mean it is exactly regular, only that any exponential divergence acts on timescales much longer than the integration.
