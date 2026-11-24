@@ -9,7 +9,7 @@ full N-body treatment incorporating General Relativity.
 
 ## Phases
 
-### Phase 1 — Elementary Orbital Mechanics (Earth–satellite system)
+### Phase 1 : Elementary Orbital Mechanics (Earth–satellite system)
 
 1. Two-body Kepler propagator (RK4, vis-viva ICs, conservation diagnostics,
    Cartesian & classical orbital elements)
@@ -19,17 +19,17 @@ full N-body treatment incorporating General Relativity.
 5. Stability Analysis of Orbits with Perturbation
 6. Phase 1 Report
 
-### Phase 2 — Full N-Body / GR Incorporation
+### Phase 2 : Full N-Body / GR Incorporation
 
 - Post-Newtonian perihelion precession
 - Modified-gravity (Yukawa) comparison
 - Chaos / Lyapunov exponent analysis
 - Symplectic integrators
-- Kozai–Lidov mechanism under GR
 
 ## Environment
 
 ```
 pip install -r requirements.txt
 ```
+
 
