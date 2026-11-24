@@ -1,0 +1,13 @@
+Finite-time largest Lyapunov exponent [1/yr], d0 = 1e-09 AU
+case                                 300 yr    1000 yr    3000 yr
+regular particle, a = 2.0 AU       2.32e-02   8.09e-03   2.32e-03
+chaotic particle, a = 4.2 AU       3.15e-02   1.57e-02   2.48e-02
+Sun, Jupiter, Saturn               1.68e-02   6.15e-03   2.47e-03
+chaotic particle, h = 1 day        3.00e-02   1.49e-02   2.09e-02
+
+Log-log slope of the exponent over 1000-3000 yr (about -1 means it is falling to zero):
+  regular particle, a = 2.0 AU     -1.13
+  chaotic particle, a = 4.2 AU      0.60
+  Sun, Jupiter, Saturn             -0.84
+Chaotic particle, h = 2 days: mean exponent over 1500-3000 yr 2.32e-02 /yr, Lyapunov time 43 yr
+Chaotic particle, h = 1 day: mean exponent over 1500-3000 yr 2.11e-02 /yr, Lyapunov time 47 yr

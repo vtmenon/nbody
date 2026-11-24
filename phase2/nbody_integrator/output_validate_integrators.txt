@@ -1,0 +1,31 @@
+1. Sun and Earth-Moon, Yoshida, h = 1 day, 20 years
+   Kepler period 365.257773 d, measured 365.257798 d, relative difference 7.0e-08
+
+2/4. Sun, Jupiter, Saturn, h = 20 days, 10000 years (182625 steps)
+   method        max |dE/E|   final |dE/E|   max |dL|/|L|
+   leapfrog        1.82e-05       9.82e-07       4.32e-14
+   yoshida         4.45e-08       1.70e-08       5.75e-14
+   rk4             2.86e-06       2.86e-06       1.15e-06
+
+3. Sun and Mercury, 10 orbits: max |dE/E| and ratio per halving of h
+    h [days]    leapfrog  ratio     yoshida  ratio         rk4  ratio
+       1.000    6.00e-04    nan    1.17e-05    nan    1.03e-05    nan
+       0.500    1.51e-04    4.0    7.41e-07   15.8    3.23e-07   32.0
+       0.250    3.78e-05    4.0    4.65e-08   16.0    1.01e-08   32.0
+       0.125    9.45e-06    4.0    2.91e-09   16.0    3.16e-10   32.0
+
+5. Reversibility: 10,000 steps of 20 days forward, velocities flipped, 10,000 back
+   leapfrog   max position error 2.3e-11 AU
+   yoshida    max position error 6.5e-11 AU
+   rk4        max position error 3.5e-04 AU
+
+6. Sun and eight planets, Yoshida, h = 1 day, 1000 years: max |dE/E| = 2.2e-08
+   heliocentric semi-major axis: initial and largest relative change
+   Mercury     0.38710 AU   1.4e-05
+   Venus       0.72334 AU   3.1e-05
+   EMB         1.00000 AU   3.3e-05
+   Mars        1.52371 AU   1.0e-04
+   Jupiter     5.20289 AU   5.4e-04
+   Saturn      9.53668 AU   7.0e-03
+   Uranus     19.18916 AU   6.5e-03
+   Neptune    30.06992 AU   7.1e-03

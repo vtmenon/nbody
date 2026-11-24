@@ -1,0 +1,8 @@
+Sun and Mercury, 100 years, h = 0.1 day; integrator floor subtracted
+ lambda [AU]       alpha   analytic  simulated    ratio   [arcsec/century]
+       0.100   1.125e-06     100.00    100.000   1.0000
+       0.200   6.886e-07     100.00    100.001   1.0000
+       0.387   1.027e-06     100.00    100.002   1.0000
+       0.387  -1.027e-06    -100.00   -100.002   1.0000
+       1.000   3.730e-06     100.00    100.010   1.0001
+       3.000   2.595e-05     100.00    100.068   1.0007

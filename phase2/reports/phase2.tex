@@ -1,0 +1,248 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+
+\title{Phase 2 | N-Body Simulation\\[2pt]\large N-Body Dynamics and General Relativity}
+\author{Vishnu TM\\ Supervised by: Prof. Prasanta Kumar Das}
+\date{November 2026 (draft)}
+
+\begin{document}
+\maketitle
+
+\section{Scope}
+Phase 2 extends the Phase 1 propagator to the full N-body problem and adds general-relativistic corrections. It has five parts: an N-body integrator with symplectic methods, the relativistic perihelion precession of Mercury, a comparison with a Yukawa-type modification of gravity, chaos and Lyapunov exponents, and the Kozai--Lidov mechanism with relativistic precession. This draft covers the first four.
+
+Units are astronomical units, days and solar masses. The Sun's gravitational parameter is $GM_\odot=k^2=2.959122\times10^{-4}\ \mathrm{AU^3\,day^{-2}}$, with $k=0.01720209895$ the Gaussian gravitational constant, and $c=173.1446$ AU per day. Coordinates are the ecliptic and equinox of J2000. The code is in \texttt{phase2/nbody\_integrator}, \texttt{phase2/mercury\_precession}, \texttt{phase2/yukawa\_gravity} and \texttt{phase2/lyapunov\_chaos}.
+
+\section{The N-body integrator}
+\subsection{Equations and initial conditions}
+Each body moves under the pairwise attraction of all the others,
+\[
+\ddot{\mathbf r}_i=\sum_{j\neq i}Gm_j\,\frac{\mathbf r_j-\mathbf r_i}{|\mathbf r_j-\mathbf r_i|^3}.
+\]
+The Sun and the eight planets (the Earth and Moon combined at their barycentre) are started from JPL's approximate mean elements at J2000, with the Sun-to-planet mass ratios recommended by the IAU. For each planet the mean anomaly $M=L-\varpi$ is converted to the eccentric anomaly by solving Kepler's equation $E-e\sin E=M$, then to the true anomaly, and the heliocentric state is built as in Phase 1 with $\mu=G(M_\odot+m)$. The system is then shifted so that its centre of mass is at rest at the origin.
+
+\subsection{Integrators}
+Three integrators share the same acceleration function. Leapfrog, in drift--kick--drift form, advances positions by half a step, velocities by a full step using the acceleration at the new positions, and positions by the remaining half step. It is second order, time-reversible and symplectic: it exactly conserves a nearby ``shadow'' Hamiltonian, so its energy error oscillates within a band instead of drifting. Yoshida's method composes three leapfrog steps of sizes $w_1h$, $w_0h$ and $w_1h$, with
+\[
+w_1=\frac{1}{2-2^{1/3}},\qquad w_0=-\frac{2^{1/3}}{2-2^{1/3}},
+\]
+which cancels the second-order error and gives a fourth-order symplectic method; the middle step runs backwards in time. Classical RK4 is included for comparison.
+
+The relativistic term of Section 3 depends on velocity, so a kick no longer has an explicit form. The kick is taken with the acceleration evaluated at the mean of the old and new velocities (the implicit midpoint rule), solved by one fixed-point iteration. This keeps the scheme time-reversible. Because the velocity-dependent term is about $10^{-8}$ of the Newtonian one, a single iteration is enough.
+
+\subsection{Validation}
+For the Sun and the Earth--Moon barycentre alone, the period measured over 20 years with Yoshida at one-day steps was 365.257798 days, against 365.257773 days from Kepler's third law, a relative difference of $7\times10^{-8}$.
+
+For the Sun, Jupiter and Saturn over 10\,000 years with a step of 20 days:
+\begin{center}
+\begin{tabular}{lccc}
+\hline
+Method & Max $|\Delta E/E|$ & Final $|\Delta E/E|$ & Max $|\Delta\mathbf L|/|\mathbf L|$\\
+\hline
+Leapfrog & $1.8\times10^{-5}$ & $9.8\times10^{-7}$ & $4\times10^{-14}$\\
+Yoshida & $4.5\times10^{-8}$ & $1.7\times10^{-8}$ & $6\times10^{-14}$\\
+RK4 & $2.9\times10^{-6}$ & $2.9\times10^{-6}$ & $1.2\times10^{-6}$\\
+\hline
+\end{tabular}
+\end{center}
+The energy error of the two symplectic methods stays within a fixed band for the whole run, while that of RK4 grows steadily and is still growing at the end (Figure 1). The symplectic methods also conserve angular momentum to rounding error, as they must for pairwise central forces, while RK4 does not.
+
+\begin{center}
+\includegraphics[width=0.85\textwidth]{figures/energy_long_run.png}\\
+Figure 1. Relative energy error for the Sun, Jupiter and Saturn over 10\,000 years.
+\end{center}
+
+The convergence order was measured on the Sun--Mercury system over 10 orbits. Each halving of the step reduced the largest energy error by 4.0 for leapfrog, 16.0 for Yoshida and 32.0 for RK4, confirming second and fourth order for the symplectic methods. RK4 behaves here as it did for circular orbits in Phase 1.
+
+To test reversibility, the Sun--Jupiter--Saturn system was run forward 10\,000 steps of 20 days, its velocities were reversed, and it was run back the same number of steps. Leapfrog and Yoshida returned to within $2\times10^{-11}$ and $7\times10^{-11}$ AU of the starting positions, which is accumulated rounding error. RK4 missed by $3.5\times10^{-4}$ AU.
+
+Finally the Sun and all eight planets were run for 1000 years with Yoshida at one-day steps. The energy error stayed below $2.2\times10^{-8}$. The heliocentric semi-major axes of the inner planets varied by at most $10^{-4}$ of their values. Those of the outer planets varied by up to $7\times10^{-3}$, mainly because heliocentric osculating elements of distant planets are disturbed by the Sun's own motion about the barycentre.
+
+\section{The perihelion precession of Mercury}
+\subsection{The relativistic acceleration}
+To first post-Newtonian order, a planet moving about the Sun feels an additional acceleration
+\[
+\mathbf a_{\rm PN}=\frac{GM_\odot}{c^2r^3}\left[\left(\frac{4GM_\odot}{r}-v^2\right)\mathbf r+4(\mathbf r\cdot\mathbf v)\,\mathbf v\right],
+\]
+with $\mathbf r$ and $\mathbf v$ measured relative to the Sun. It is applied to every planet, and the Sun receives the opposite change of momentum. Over one orbit it advances the perihelion by
+\[
+\Delta\varpi=\frac{6\pi GM_\odot}{c^2a(1-e^2)},
+\]
+which for Mercury is 42.9805 arcseconds per century.
+
+\subsection{The integrator's own precession}
+A fixed-step integrator does not reproduce a closed Kepler ellipse exactly: it adds a slow precession of its own. For the Sun and Mercury alone, with Newtonian gravity, where the true precession is zero, Yoshida gave
+\begin{center}
+\begin{tabular}{rrr}
+\hline
+Step (days) & Steps per orbit & Spurious rate (arcsec per century)\\
+\hline
+1.0 & 88 & $-18596$\\
+0.5 & 176 & $-1183$\\
+0.25 & 352 & $-74.3$\\
+0.1 & 880 & $-1.90$\\
+\hline
+\end{tabular}
+\end{center}
+falling by 16 per halving, as expected at fourth order. Even at 880 steps per orbit the error is 4\% of the relativistic effect. Two remedies are possible: a much smaller step, or measuring the spurious rate in a Newtonian run and subtracting it from a run that is identical except for the physics being added. The second is used here. The subtraction is exact to the extent that the added physics barely changes Mercury's orbit, and it was checked in a separate 100-year test by repeating the Sun--Mercury relativistic measurement at a step of 0.05 days, where the spurious rate is 16 times smaller: the result was unchanged to $10^{-4}$ arcseconds per century.
+
+\subsection{Method}
+Four runs of 200 years were made with Yoshida at a step of 0.1 day (730\,500 steps): (A) the Sun and Mercury with Newtonian gravity, (B) the same with the relativistic term, (C) the Sun and all eight planets with Newtonian gravity, and (D) the same with the relativistic term. In each, Mercury's heliocentric osculating elements were computed once per day, and the longitude of perihelion $\varpi=\Omega+\omega$ was unwrapped and fitted with a straight line. Differences between runs isolate each effect: B $-$ A is relativity alone, C $-$ A is the effect of the planets, and D $-$ C is relativity with the planets present.
+
+\subsection{Results}
+\begin{center}
+\begin{tabular}{lr}
+\hline
+Quantity & Arcsec per century\\
+\hline
+Integrator's own precession (A) & $-1.9032$\\
+Relativity, Sun and Mercury only (B $-$ A) & 42.9805\\
+Relativity with all planets present (D $-$ C) & 42.9725\\
+Planets, Newtonian (C $-$ A) & 529.16\\
+Planets and relativity together (D $-$ A) & 572.14\\
+\hline
+\end{tabular}
+\end{center}
+The relativistic precession matches the analytic value of 42.9805 arcseconds per century to all the digits shown. With the planets present it is 0.02\% smaller, because the planets slightly change Mercury's orbit. Figure 2 shows the advance over the 200 years.
+
+\begin{center}
+\includegraphics[width=\textwidth]{figures/mercury_precession.png}\\
+Figure 2. Left: the advance of Mercury's perihelion caused by the planets, with and without relativity. Right: the relativistic part alone, with and without the other planets, against the analytic rate.
+\end{center}
+
+The contribution of each planet was found from separate runs of the Sun, Mercury and that planet, again subtracting the Sun--Mercury run. It is compared with Clemence's classical values.
+\begin{center}
+\begin{tabular}{lrrr}
+\hline
+Planet & Fixed ecliptic & In Mercury's orbital plane & Clemence (1947)\\
+\hline
+Venus & 275.924 & 277.373 & 277.856\\
+Earth--Moon & 90.102 & 90.849 & 90.038\\
+Mars & 2.465 & 2.479 & 2.536\\
+Jupiter & 152.974 & 154.081 & 153.584\\
+Saturn & 7.289 & 7.341 & 7.302\\
+Uranus & 0.138 & 0.139 & 0.141\\
+Neptune & 0.043 & 0.043 & 0.042\\
+\hline
+Sum & 528.935 & 532.305 & 531.499\\
+\hline
+\end{tabular}
+\end{center}
+The two columns of simulated values differ in how the perihelion angle is measured. The longitude of perihelion $\varpi=\Omega+\omega$ adds an angle in the fixed ecliptic to an angle in Mercury's orbital plane, and Mercury's node regresses at 452.3 arcseconds per century (from runs C and A). The rotation of the perihelion within the orbital plane is $\dot\omega+\dot\Omega\cos i$, which differs from $\dot\varpi$ by $\dot\Omega(1-\cos i)$, about 3.4 arcseconds per century. Clemence's values lie between the two conventions, and the totals agree with his to within 0.5\%. The remaining differences at the level of individual planets are of the size expected from this choice of reference plane, together with the use of mean J2000 elements and modern masses.
+
+The same comparison can be made with observation. Clemence gives an observed advance of $5599.74\pm0.41$ arcseconds per century relative to the moving equinox, of which $5025.645\pm0.50$ is the general precession of the equinoxes, a property of the reference frame rather than of Mercury's orbit. The remaining $574.10\pm0.65$ arcseconds per century should equal the planetary and relativistic contributions together. The simulation gives 572.14 in the fixed ecliptic and $532.53+42.97=575.50$ in Mercury's orbital plane, which bracket the observed value. Without the relativistic term the simulated values fall short by about 43 arcseconds per century, which is the historical anomaly that general relativity resolved.
+
+\section{A Yukawa modification of gravity}
+\subsection{The modified force}
+If gravity were carried by a field of mass $m$, or if an additional weak force acted between masses, the potential of the Sun would no longer be exactly $-GM_\odot/r$. A common way to parametrise this is to add a Yukawa term,
+\[
+\Phi=-\frac{GM_\odot}{r}\left(1+\alpha\,e^{-r/\lambda}\right),
+\]
+where $\alpha$ is the strength relative to Newtonian gravity and $\lambda$ the range; for a massive mediator $\lambda=\hbar/mc$. The attraction becomes
+\[
+\mathbf a=-\frac{GM_\odot}{r^2}\left[1+\alpha\left(1+\frac r\lambda\right)e^{-r/\lambda}\right]\hat{\mathbf r}.
+\]
+The extra term is not an inverse square, so by Bertrand's theorem the orbits no longer close and the perihelion precesses.
+
+\subsection{Precession}
+To first order in $\alpha$, the precession follows from averaging the extra potential over one Keplerian orbit. Writing $r=a(1-e\cos E)$ and $dM=(1-e\cos E)\,dE$,
+\[
+\left\langle\frac{e^{-r/\lambda}}{r}\right\rangle=\frac1{2\pi a}\int_0^{2\pi}e^{-a(1-e\cos E)/\lambda}\,dE=\frac{e^{-a/\lambda}}{a}\,I_0\!\left(\frac{ae}{\lambda}\right),
+\]
+where $I_0$ is a modified Bessel function. The Lagrange equation $\dot\omega=(\sqrt{1-e^2}/na^2e)\,\partial R/\partial e$, with disturbing function $R=GM_\odot\alpha\langle e^{-r/\lambda}/r\rangle$, then gives the advance per orbit
+\[
+\Delta\varpi=2\pi\alpha\sqrt{1-e^2}\,\frac{a}{\lambda e}\,e^{-a/\lambda}\,I_1\!\left(\frac{ae}{\lambda}\right).
+\]
+It vanishes as $\lambda\to\infty$, where the extra term only rescales $G$ and the orbit stays closed, and as $\lambda\to0$, where the extra term is screened. A positive $\alpha$ advances the perihelion.
+
+The formula was checked against direct integration of the Sun and Mercury, using the method of Section 3. For each range, $\alpha$ was chosen so that the formula gives 100 arcseconds per century, and the system was integrated for 100 years.
+\begin{center}
+\begin{tabular}{rrrr}
+\hline
+$\lambda$ (AU) & $\alpha$ & Simulated (arcsec per century) & Ratio to formula\\
+\hline
+0.1 & $1.13\times10^{-6}$ & 100.000 & 1.0000\\
+0.2 & $6.89\times10^{-7}$ & 100.001 & 1.0000\\
+0.387 & $1.03\times10^{-6}$ & 100.002 & 1.0000\\
+0.387 & $-1.03\times10^{-6}$ & $-100.002$ & 1.0000\\
+1.0 & $3.73\times10^{-6}$ & 100.010 & 1.0001\\
+3.0 & $2.60\times10^{-5}$ & 100.068 & 1.0007\\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Constraints}
+If a precession smaller than some tolerance $T$ would go unnoticed, the largest strength allowed at range $\lambda$ is $T$ divided by the precession per unit $\alpha$. Taking $T=0.65$ arcseconds per century, the uncertainty in Clemence's comparison of Mercury's observed and predicted advance, gives the curves of Figure 3. The same $T$ is used for Venus, the Earth--Moon barycentre and Mars to compare their sensitivity; it is not their actual observational uncertainty.
+
+\begin{center}
+\begin{tabular}{lrr}
+\hline
+Planet & Most sensitive $\lambda$ (AU) & Smallest $|\alpha|_{\max}$\\
+\hline
+Mercury & 0.188 & $4.5\times10^{-9}$\\
+Venus & 0.358 & $1.1\times10^{-8}$\\
+Earth--Moon & 0.495 & $1.9\times10^{-8}$\\
+Mars & 0.767 & $3.5\times10^{-8}$\\
+\hline
+\end{tabular}
+\end{center}
+Each planet is most sensitive to ranges of about half its orbital radius. Mercury gives the tightest bound at short range, while at ranges beyond a few AU the four planets give similar bounds.
+
+\begin{center}
+\includegraphics[width=0.85\textwidth]{figures/yukawa_constraints.png}\\
+Figure 3. Yukawa strengths excluded by a precession tolerance of 0.65 arcseconds per century (above each solid curve), and the strength that would give Mercury the full 43 arcseconds per century (dashed).
+\end{center}
+
+The dashed curve asks whether a Yukawa force could replace general relativity. With $\alpha=2.95\times10^{-7}$ at $\lambda=0.188$ AU it gives Mercury exactly 42.98 arcseconds per century. It then predicts 9.82, 2.65 and 0.22 arcseconds per century for Venus, the Earth--Moon barycentre and Mars, where general relativity predicts 8.62, 3.84 and 1.35. The two theories depend on distance differently, so the precession of several planets together distinguishes them, even where Mercury alone cannot.
+
+These bounds reproduce the method used in tests of gravity, not current limits. Modern ephemerides measure perihelion motion far more precisely than Clemence could, and for very long ranges the graviton mass is constrained much more tightly by gravitational waves: the near-simultaneous arrival of gravitational and electromagnetic signals from the neutron-star merger GW170817.
+
+\section{Chaos and Lyapunov exponents}
+\subsection{Method}
+The largest Lyapunov exponent measures how fast neighbouring trajectories separate:
+\[
+\lambda_{\rm L}=\lim_{t\to\infty}\frac1t\ln\frac{d(t)}{d_0}.
+\]
+A regular orbit has $\lambda_{\rm L}=0$: neighbouring orbits separate at most linearly, as in the two-body stability check of Phase 1. A chaotic orbit has $\lambda_{\rm L}>0$, and $1/\lambda_{\rm L}$, the Lyapunov time, is the timescale beyond which its future cannot be predicted from a finite-precision starting point.
+
+Following Benettin and collaborators, a reference trajectory and a copy displaced by $d_0=10^{-9}$ AU are integrated together. Once a year their separation $d$ is measured, $\ln(d/d_0)$ is added to a running sum, and the copy's position and velocity offsets are rescaled back to size $d_0$ along the same direction. The rescaling keeps the separation small, so it measures the linearised growth rather than saturating at the size of the orbit. The finite-time exponent is the running sum divided by the elapsed time. For a chaotic orbit it settles to a positive value; for a regular one it falls roughly as $\ln t/t$.
+
+Three cases were integrated for 3000 years with Yoshida at a step of 2 days (20 days for the third): a massless particle at $a=2.0$ AU in the inner asteroid belt, a massless particle at $a=4.2$ AU, both with $e=0.05$ in Jupiter's orbital plane and moving under the Sun and Jupiter; and the real Sun--Jupiter--Saturn system with Saturn's position displaced. The particle at 4.2 AU lies near the inner edge of the zone around Jupiter's orbit where resonances overlap, which Wisdom estimated to extend about $1.3\,\mu^{2/7}a_{\rm J}\approx0.9$ AU either side of Jupiter, with $\mu$ Jupiter's mass relative to the Sun's.
+
+\subsection{Results}
+\begin{center}
+\begin{tabular}{lccc}
+\hline
+Case & Exponent at 300 yr & At 1000 yr & At 3000 yr\\
+\hline
+Particle at 2.0 AU & $2.3\times10^{-2}$ & $8.1\times10^{-3}$ & $2.3\times10^{-3}$\\
+Particle at 4.2 AU & $3.2\times10^{-2}$ & $1.6\times10^{-2}$ & $2.5\times10^{-2}$\\
+Sun, Jupiter, Saturn & $1.7\times10^{-2}$ & $6.2\times10^{-3}$ & $2.5\times10^{-3}$\\
+\hline
+\end{tabular}
+\end{center}
+(Exponents in units of yr$^{-1}$.) For the particle at 2.0 AU and for Jupiter and Saturn the finite-time exponent falls steadily, with log--log slopes of $-1.13$ and $-0.84$ between 1000 and 3000 years, as expected when the true exponent is zero. For the particle at 4.2 AU it does not fall. Averaged over the last 1500 years it is $2.32\times10^{-2}$ yr$^{-1}$, a Lyapunov time of 43 years, or about four orbits of Jupiter. Repeating that run with a step of 1 day gave $2.11\times10^{-2}$ yr$^{-1}$, or 47 years. Exact agreement is not expected, because after a few Lyapunov times the two runs follow different trajectories; the exponent is a property of the chaotic region, and the two estimates agree to within 10\%.
+
+\begin{center}
+\includegraphics[width=\textwidth]{figures/lyapunov.png}\\
+Figure 4. Left: finite-time Lyapunov exponents. Right: separation of neighbouring orbits without rescaling, starting from $10^{-9}$ AU.
+\end{center}
+
+The right-hand panel of Figure 4 follows the raw separation without rescaling. For the regular particle it grows linearly, from differences in orbital period, exactly as for the two-body problem in Phase 1. For the chaotic particle it grows by five orders of magnitude in 400 years, in bursts separated by quieter intervals. These bursts are typical of a chaotic orbit that spends part of its time near regular regions, and they are also why its finite-time exponent fluctuates before settling.
+
+The real Jupiter--Saturn system shows no measurable chaos over 3000 years. This does not mean it is exactly regular, only that any exponential divergence acts on timescales much longer than the integration.
+
+\section{Remaining work}
+The Kozai--Lidov study will integrate the secular equations of a hierarchical triple with the relativistic apsidal precession added, to show the suppression of the eccentricity oscillations as relativity becomes important.
+
+\begin{thebibliography}{9}
+\bibitem{clemence} G.\,M.\ Clemence, ``The relativity effect in planetary motions'', Rev.\ Mod.\ Phys.\ 19, 361 (1947).
+\bibitem{standish} E.\,M.\ Standish, ``Keplerian elements for approximate positions of the major planets'', JPL Solar System Dynamics.
+\bibitem{yoshida} H.\ Yoshida, ``Construction of higher order symplectic integrators'', Phys.\ Lett.\ A 150, 262 (1990).
+\bibitem{benettin} G.\ Benettin, L.\ Galgani, A.\ Giorgilli and J.-M.\ Strelcyn, ``Lyapunov characteristic exponents for smooth dynamical systems and for Hamiltonian systems'', Meccanica 15, 9 (1980).
+\bibitem{wisdom} J.\ Wisdom, ``The resonance overlap criterion and the onset of stochastic behavior in the restricted three-body problem'', Astron.\ J.\ 85, 1122 (1980).
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,16 @@
+Analytic 1PN advance 6 pi GM / (c^2 a (1-e^2)): 42.9805 arcsec/century
+Runs: 200 years, h = 0.1 day, 730500 steps each
+
+  run A:    -1.9032 arcsec/century
+  run B:    41.0773 arcsec/century
+  run C:   527.2607 arcsec/century
+  run D:   570.2332 arcsec/century
+
+Integrator floor (A):                       -1.9032 arcsec/century
+Relativity, Sun and Mercury (B - A):        42.9805   analytic 42.9805
+Planets, Newtonian (C - A):                  529.16
+Relativity with planets present (D - C):    42.9725
+Planets plus relativity (D - A):             572.14
+
+Mercury's node, planets (C - A):            -452.31 arcsec/century
+Planets, perihelion rotation in the orbital plane: 532.53   (fixed ecliptic 529.16; Clemence 531.50)

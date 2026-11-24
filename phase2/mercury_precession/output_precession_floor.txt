@@ -1,0 +1,6 @@
+Sun and Mercury, Newtonian, Yoshida, 100 years
+ h [days]  steps/orbit   spurious rate [arcsec/century]   ratio
+     1.00           88                      -18595.7936     nan
+     0.50          176                       -1182.8489    15.7
+     0.25          352                         -74.2535    15.9
+     0.10          880                          -1.9032     nan

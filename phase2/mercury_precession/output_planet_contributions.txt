@@ -1,0 +1,9 @@
+planet      fixed ecliptic  in orbit plane    Clemence   [arcsec/century]
+Venus              275.924         277.373     277.856
+EMB                 90.102          90.849      90.038
+Mars                 2.465           2.479       2.536
+Jupiter            152.974         154.081     153.584
+Saturn               7.289           7.341       7.302
+Uranus               0.138           0.139       0.141
+Neptune              0.043           0.043       0.042
+sum                528.935         532.305     531.499

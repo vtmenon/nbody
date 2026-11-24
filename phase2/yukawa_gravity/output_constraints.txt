@@ -1,0 +1,8 @@
+Largest undetected |alpha| for a precession tolerance of 0.65 arcsec/century
+planet      best lambda [AU]  smallest alpha_max      l=0.1      l=1.0     l=10.0
+Mercury                0.188            4.46e-09   7.31e-09   2.42e-08   1.71e-06
+Venus                  0.358            1.14e-08   1.63e-07   2.43e-08   1.27e-06
+EMB                    0.495            1.85e-08   2.20e-06   2.73e-08   1.11e-06
+Mars                   0.767            3.49e-08   2.65e-04   3.74e-08   9.51e-07
+
+alpha that gives Mercury 42.98 arcsec/century: smallest 2.95e-07 at lambda = 0.188 AU
