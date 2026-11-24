@@ -25,7 +25,10 @@ full N-body treatment incorporating General Relativity.
 - Modified-gravity (Yukawa) comparison
 - Chaos / Lyapunov exponent analysis
 - Symplectic integrators
+- Phase 2 report
 
+
+### Final Report
 ## Environment
 
 ```
