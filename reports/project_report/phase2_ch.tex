@@ -114,7 +114,7 @@ Sum & 528.935 & 532.305 & 531.499\\
 \hline
 \end{tabular}
 \end{center}
-The two columns of simulated values differ in how the perihelion angle is measured (Section~\ref{th:measure}). Mercury's node regresses at 452.3 arcseconds per century (from runs C and A), so the rotation of the perihelion within the orbital plane exceeds $\dot\varpi$ by $|\dot\Omega|(1-\cos i)\approx3.4$ arcseconds per century. Clemence's values lie between the two conventions, and the totals agree with his to within 0.5\%. The remaining differences for individual planets are of the size expected from this choice of reference plane, together with the use of mean J2000 elements and modern masses.
+The two columns of simulated values differ in how the perihelion angle is measured (Section~\ref{th:measure}). Mercury's node regresses at 452.3 arcseconds per century (from runs C and A), so the rotation of the perihelion within the orbital plane exceeds $\dot\varpi$ by $|\dot\Omega|(1-\cos i)\approx3.4$ arcseconds per century. Clemence's total lies between the two conventions, within 0.5\% of each. The remaining differences for individual planets are of the size expected from this choice of reference plane, together with the use of mean J2000 elements and modern masses.
 
 The same comparison can be made with observation. Clemence gives an observed advance of $5599.74\pm0.41$ arcseconds per century relative to the moving equinox, of which $5025.645\pm0.50$ is the general precession of the equinoxes, a property of the reference frame rather than of Mercury's orbit. The remaining $574.10\pm0.65$ arcseconds per century should equal the planetary and relativistic contributions together. The simulation gives 572.14 in the fixed ecliptic and $532.53+42.97=575.50$ in Mercury's orbital plane, which bracket the observed value. Without the relativistic term the simulated values fall short by about 43 arcseconds per century, which is the historical anomaly that general relativity resolved.
 
@@ -142,7 +142,7 @@ $\lambda$ (AU) & $\alpha$ & Simulated (arcsec per century) & Ratio to formula\\
 A positive $\alpha$ advances the perihelion, and the formula holds for both signs.
 
 \subsection{Constraints}
-If a precession smaller than some tolerance $T$ would go unnoticed, the largest strength allowed at range $\lambda$ is $T$ divided by the precession per unit $\alpha$ (\texttt{constraints.py}). Taking $T=0.65$ arcseconds per century, the uncertainty in Clemence's comparison of Mercury's observed and predicted advance, gives the curves of Figure~\ref{fig:yukawa}. The same $T$ is used for Venus, the Earth--Moon barycentre and Mars to compare their sensitivity; it is not their actual observational uncertainty.
+If a precession smaller than some tolerance $T$ would go unnoticed, the largest strength allowed at range $\lambda$ is $T$ divided by the precession per unit $\alpha$ (\texttt{constraints.py}). Taking $T=0.65$ arcseconds per century, the probable error of Mercury's observed advance after removing the general precession, gives the curves of Figure~\ref{fig:yukawa}. The same $T$ is used for Venus, the Earth--Moon barycentre and Mars to compare their sensitivity; it is not their actual observational uncertainty.
 
 \begin{center}
 \begin{tabular}{lrr}

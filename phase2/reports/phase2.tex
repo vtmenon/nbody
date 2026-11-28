@@ -11,7 +11,7 @@
 \maketitle
 
 \section{Scope}
-Phase 2 extends the Phase 1 propagator to the full N-body problem and adds general-relativistic corrections. It has five parts: an N-body integrator with symplectic methods, the relativistic perihelion precession of Mercury, a comparison with a Yukawa-type modification of gravity, chaos and Lyapunov exponents, and the Kozai--Lidov mechanism with relativistic precession. This draft covers the first four.
+Phase 2 extends the Phase 1 propagator to the full N-body problem and adds general-relativistic corrections. It has four parts: an N-body integrator with symplectic methods, the relativistic perihelion precession of Mercury, a comparison with a Yukawa-type modification of gravity, and chaos and Lyapunov exponents.
 
 Units are astronomical units, days and solar masses. The Sun's gravitational parameter is $GM_\odot=k^2=2.959122\times10^{-4}\ \mathrm{AU^3\,day^{-2}}$, with $k=0.01720209895$ the Gaussian gravitational constant, and $c=173.1446$ AU per day. Coordinates are the ecliptic and equinox of J2000. The code is in \texttt{phase2/nbody\_integrator}, \texttt{phase2/mercury\_precession}, \texttt{phase2/yukawa\_gravity} and \texttt{phase2/lyapunov\_chaos}.
 
@@ -130,7 +130,7 @@ Sum & 528.935 & 532.305 & 531.499\\
 \hline
 \end{tabular}
 \end{center}
-The two columns of simulated values differ in how the perihelion angle is measured. The longitude of perihelion $\varpi=\Omega+\omega$ adds an angle in the fixed ecliptic to an angle in Mercury's orbital plane, and Mercury's node regresses at 452.3 arcseconds per century (from runs C and A). The rotation of the perihelion within the orbital plane is $\dot\omega+\dot\Omega\cos i$, which differs from $\dot\varpi$ by $\dot\Omega(1-\cos i)$, about 3.4 arcseconds per century. Clemence's values lie between the two conventions, and the totals agree with his to within 0.5\%. The remaining differences at the level of individual planets are of the size expected from this choice of reference plane, together with the use of mean J2000 elements and modern masses.
+The two columns of simulated values differ in how the perihelion angle is measured. The longitude of perihelion $\varpi=\Omega+\omega$ adds an angle in the fixed ecliptic to an angle in Mercury's orbital plane, and Mercury's node regresses at 452.3 arcseconds per century (from runs C and A). The rotation of the perihelion within the orbital plane is $\dot\omega+\dot\Omega\cos i$, which differs from $\dot\varpi$ by $\dot\Omega(1-\cos i)$, about 3.4 arcseconds per century. Clemence's total lies between the two conventions, within 0.5\% of each. The remaining differences at the level of individual planets are of the size expected from this choice of reference plane, together with the use of mean J2000 elements and modern masses.
 
 The same comparison can be made with observation. Clemence gives an observed advance of $5599.74\pm0.41$ arcseconds per century relative to the moving equinox, of which $5025.645\pm0.50$ is the general precession of the equinoxes, a property of the reference frame rather than of Mercury's orbit. The remaining $574.10\pm0.65$ arcseconds per century should equal the planetary and relativistic contributions together. The simulation gives 572.14 in the fixed ecliptic and $532.53+42.97=575.50$ in Mercury's orbital plane, which bracket the observed value. Without the relativistic term the simulated values fall short by about 43 arcseconds per century, which is the historical anomaly that general relativity resolved.
 
@@ -174,7 +174,7 @@ $\lambda$ (AU) & $\alpha$ & Simulated (arcsec per century) & Ratio to formula\\
 \end{center}
 
 \subsection{Constraints}
-If a precession smaller than some tolerance $T$ would go unnoticed, the largest strength allowed at range $\lambda$ is $T$ divided by the precession per unit $\alpha$. Taking $T=0.65$ arcseconds per century, the uncertainty in Clemence's comparison of Mercury's observed and predicted advance, gives the curves of Figure 3. The same $T$ is used for Venus, the Earth--Moon barycentre and Mars to compare their sensitivity; it is not their actual observational uncertainty.
+If a precession smaller than some tolerance $T$ would go unnoticed, the largest strength allowed at range $\lambda$ is $T$ divided by the precession per unit $\alpha$. Taking $T=0.65$ arcseconds per century, the probable error of Mercury's observed advance after removing the general precession, gives the curves of Figure 3. The same $T$ is used for Venus, the Earth--Moon barycentre and Mars to compare their sensitivity; it is not their actual observational uncertainty.
 
 \begin{center}
 \begin{tabular}{lrr}
@@ -234,8 +234,8 @@ The right-hand panel of Figure 4 follows the raw separation without rescaling. F
 
 The real Jupiter--Saturn system shows no measurable chaos over 3000 years. This does not mean it is exactly regular, only that any exponential divergence acts on timescales much longer than the integration.
 
-\section{Remaining work}
-The Kozai--Lidov study will integrate the secular equations of a hierarchical triple with the relativistic apsidal precession added, to show the suppression of the eccentricity oscillations as relativity becomes important.
+\section{A possible extension}
+The same tools could be applied to the Kozai--Lidov mechanism. In a hierarchical triple, a distant third body drives slow oscillations in which the inner orbit exchanges eccentricity and inclination; relativistic apsidal precession of the inner orbit can suppress them. Integrating the orbit-averaged equations with the relativistic term added would test this against the analytic maximum eccentricity $e_{\max}=\sqrt{1-\tfrac53\cos^2i_0}$ reached without relativity. It was not pursued in this project.
 
 \begin{thebibliography}{9}
 \bibitem{clemence} G.\,M.\ Clemence, ``The relativity effect in planetary motions'', Rev.\ Mod.\ Phys.\ 19, 361 (1947).

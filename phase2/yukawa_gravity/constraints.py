@@ -3,10 +3,10 @@ How strong could a Yukawa force be without being noticed in the inner planets' p
 
 Using the first-order precession formula (checked against direct integration in validate_yukawa.py),
 the largest allowed strength at range lambda is  alpha_max = T / (precession per unit alpha),
-where T is the precession that would go unnoticed. T = 0.65 arcsec per century is the uncertainty
-in Clemence's (1947) comparison of Mercury's observed and predicted advance. The same T is applied to
-Venus, the Earth-Moon barycentre and Mars to compare their sensitivity; it is not their actual
-observational uncertainty. Also shown: the alpha that would produce Mercury's whole 43 arcsec per
+where T is the precession that would go unnoticed. T = 0.65 arcsec per century is the probable
+error of Mercury's observed advance in Clemence (1947), after removing the general precession.
+The same T is applied to Venus, the Earth-Moon barycentre and Mars to compare their sensitivity;
+it is not their actual observational uncertainty. Also shown: the alpha that would produce Mercury's whole 43 arcsec per
 century without general relativity.
 Runtime: about one second.
 '''

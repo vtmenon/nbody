@@ -64,7 +64,7 @@ Steps per orbit & Max $|\Delta\varepsilon/\varepsilon|$ & Steps per orbit & Max 
 \end{tabular}
 \end{center}
 
-The circular result is steeper than the nominal $h^4$ because, for oscillatory motion, the RK4 amplification factor satisfies $|R(i\theta)|^2=1-\theta^6/72+O(\theta^8)$. The energy lost per step is then $O(h^6)$, and over a fixed time it accumulates as $h^5$. For an eccentric orbit this cancellation does not hold, and the ratio tends to 16, as expected for a fourth-order method.
+The circular result is steeper than the nominal $h^4$ because, for oscillatory motion, the RK4 amplification factor satisfies $|R(i\theta)|^2=1-\theta^6/72+O(\theta^8)$. The energy lost per step is then $O(h^6)$, and over a fixed time it accumulates as $h^5$. For the highly eccentric Molniya orbit this cancellation is incomplete, and the ratio, 19 and then 18, approaches the nominal 16 of a fourth-order method.
 
 RK4 also produces a spurious drift in the argument of perigee, which in the pure two-body problem should be exactly zero. For the Molniya orbit over 10 orbits:
 \begin{center}

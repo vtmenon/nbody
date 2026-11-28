@@ -1,6 +1,7 @@
 # Byte-compiled / cache
 __pycache__/
 *.pyc
+.ruff_cache/
 
 # Virtual environments
 venv/
@@ -10,10 +11,23 @@ env/
 # Jupyter
 .ipynb_checkpoints/
 
-# Output artefacts (regenerate, don't version)
+# Output artefacts (regenerate, don't version); reports and their figures are kept
 *.png
 *.pdf
 !reports/**/*.pdf
+!reports/**/figures/*.png
+!phase1/phase1.pdf
+!phase2/reports/phase2.pdf
+!phase2/reports/figures/*.png
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
 
 # OS cruft
 .DS_Store
@@ -24,7 +38,3 @@ env/
 
 # direnv
 .envrc
-
-# Byte-compiled / cache
-__pycache__/
-*.pyc
